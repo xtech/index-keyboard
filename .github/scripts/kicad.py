@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -38,18 +39,23 @@ def check_files(directory, names):
 def build(project):
     board = project.name
     directory = BUILD / "kibot-outputs" / board
-    args = ["kibot", "-c", CONFIG, "-d", directory,
-            "-b", project.with_suffix(".kicad_pcb"), "-e", project.with_suffix(".kicad_sch")]
-    # Inverting an empty target list runs only preflights. Keep exports available
-    # for debugging even if a design rule fails.
-    drc = subprocess.run([*args, "-i"])
-    subprocess.run([*args, "-s", "drc"], check=True)
+    # KiBoM's update_xml preflight writes next to the schematic.
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copytree("keyboard", Path(temp) / "keyboard")
+        source = Path(temp) / project
+        args = ["kibot", "-c", CONFIG, "-d", directory,
+                "-b", source.with_suffix(".kicad_pcb"), "-e", source.with_suffix(".kicad_sch")]
+        # Run DRC separately so violations don't suppress the review outputs.
+        drc = subprocess.run([*args, "-i", "-s", "update_xml"])
+        subprocess.run([*args, "-s", "drc"], check=True)
     check_files(directory, [
         "index.html", f"{board}-drc.html", f"{board}-schematic.pdf",
-        f"{board}_bom_jlc.csv", f"{board}-ibom.html", f"{board}-positions.csv",
-        f"{board}-gerbers-drill.zip", f"{board}.step", f"{board}-3d.png",
-        f"{board}-front.svg", f"{board}-front.png", f"{board}-back.svg", f"{board}-back.png",
+        f"{board}_bom_jlc.csv", f"{board}_cpl_jlc.csv", f"{board}-JLCPCB.zip",
+        f"{board}-ibom.html", f"{board}.step", f"{board}-3D_top.png",
+        f"{board}-top.svg", f"{board}-top.png", f"{board}-bottom.svg", f"{board}-bottom.png",
     ])
+    subprocess.run([sys.executable, "keyboard/tools/jlc.py", project.with_suffix(".kicad_pcb"),
+                    directory], check=True)
     drc.check_returncode()
 
 
@@ -115,7 +121,8 @@ def main():
         (directory / "README.txt").write_text(
             "INDEX is unrouted. Do not send these files to fabrication.\n"
             "Open index.html in each board folder to review its outputs.\n"
-            "Positions use KiCad footprint origins and rotations.\n"
+            "Each board has a -JLCPCB.zip, _bom_jlc.csv and _cpl_jlc.csv.\n"
+            "Verify pickup points, sides and rotations in the assembly preview.\n"
             "3D views include only components with available models.\n"
         )
     failed = []

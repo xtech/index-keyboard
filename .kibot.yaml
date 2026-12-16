@@ -1,9 +1,11 @@
 kibot:
   version: 1
 
+import:
+  - file: .kibot/jlcpcb_rotation_filter.yaml
+
 global:
   field_lcsc_part: JLC
-  # Match the schematic-based parts lists in docs/bom.
   use_pcb_fields: false
 
 preflight:
@@ -11,102 +13,136 @@ preflight:
     # INDEX is at placement. Keep all other checks, including schematic parity.
     ignore_unconnected: true
     schematic_parity: true
+  update_xml: true
 
+filters:
+  - name: assembly_parts
+    type: generic
+    include_only: &assembly_parts
+      - column: JLC
+        regex: '^C[0-9]+$'
+    exclude_any: &manual_parts
+      - column: References
+        regex: '^LCD1$'
+
+variants:
+  - name: rotated
+    type: kibom
+    variant: rotated
+    pre_transform: apply_jlc_rotation
+    exclude_filter: assembly_parts
+
+# The workflow uses a separate output directory per board.
 outputs:
-  - name: bom
-    type: bom
-    options:
-      output: '%f_bom_jlc.csv'
-      format: CSV
-      group_fields: [Value, Footprint, JLC, MPN]
-      parse_value: false
-      kicad_dnp_applied: 'yes'
-      ref_separator: ','
-      csv:
-        hide_pcb_info: true
-        hide_stats_info: true
-      columns:
-        - field: References
-          name: Designator
-        - Value
-        - Footprint
-        - field: JLC
-          name: 'LCSC Part #'
-        - MPN
-
   - name: position
     type: position
-    comment: KiCad footprint origins for placement review
+    comment: JLCPCB component placement list
     options:
-      output: '%f-positions.csv'
+      variant: rotated
+      output: '%f_cpl_jlc.%x'
       format: CSV
       units: millimeters
       separate_files_for_front_and_back: false
       only_smd: false
       use_aux_axis_as_origin: false
+      columns:
+        - {id: Ref, name: Designator}
+        - Val
+        - Package
+        - {id: PosX, name: Mid X}
+        - {id: PosY, name: Mid Y}
+        - {id: Rot, name: Rotation}
+        - {id: Side, name: Layer}
 
-  - name: gerbers
-    type: gerber
-    dir: fabrication
-    layers: [copper, F.Silkscreen, B.Silkscreen, F.Mask, B.Mask, F.Paste, B.Paste, Edge.Cuts]
+  - name: bom
+    type: kibom
+    comment: JLCPCB bill of materials
     options:
+      format: CSV
+      number: 1
+      output: '%f_%i_jlc.%x'
+      conf:
+        group_fields: [Part, 'Part Lib', Value, Footprint, JLC]
+        ref_separator: ','
+        hide_pcb_info: true
+        include_only: *assembly_parts
+        exclude_any: *manual_parts
+        columns:
+          - {field: Value, name: Comment}
+          - {field: References, name: Designator}
+          - Footprint
+          - {field: JLC, name: 'LCSC Part #'}
+
+  - name: JLCPCB_gerbers
+    comment: Gerbers compatible with JLCPCB
+    type: gerber
+    options:
+      exclude_edge_layer: true
+      exclude_pads_from_silkscreen: true
+      plot_sheet_reference: false
+      plot_footprint_refs: true
+      plot_footprint_values: false
+      force_plot_invisible_refs_vals: false
+      tent_vias: true
       use_protel_extensions: true
-      inner_extension_pattern: '.g%n'
-      use_gerber_x2_attributes: false
       create_gerber_job_file: false
-      subtract_mask_from_silk: true
       disable_aperture_macros: true
       gerber_precision: 4.6
+      use_gerber_x2_attributes: false
+      use_gerber_net_attributes: false
+      line_width: 0.1
+      subtract_mask_from_silk: true
+      inner_extension_pattern: '.g%n'
+    layers: [copper, F.Silkscreen, B.Silkscreen, F.Mask, B.Mask, F.Paste, B.Paste, Edge.Cuts]
 
-  - name: drills
+  - name: JLCPCB_drill
+    comment: Drill files compatible with JLCPCB
     type: excellon
-    dir: fabrication
     options:
       pth_and_npth_single_file: false
-      metric_units: true
-      route_mode_for_oval_holes: false
-      output: '%f%i.%x'
       pth_id: '-PTH'
       npth_id: '-NPTH'
+      metric_units: true
+      map: gerber
+      route_mode_for_oval_holes: false
+      output: '%f%i.%x'
 
-  - name: fabrication
+  - name: JLCPCB
+    comment: ZIP file for JLCPCB
     type: compress
     options:
-      output: '%f-gerbers-drill.zip'
+      output: '%f-JLCPCB.zip'
       files:
-        - from_output: gerbers
-          dest: .
-        - from_output: drills
-          dest: .
+        - from_output: JLCPCB_gerbers
+          dest: release
+        - from_output: JLCPCB_drill
+          dest: release
 
-  - name: schematic
-    type: pdf_sch_print
-    options:
-      output: '%f-schematic.pdf'
-
-  - name: interactive_bom
+  - name: ibom
     type: ibom
     options:
-      output: '%f-ibom.html'
+      extra_fields: JLC,MPN
       highlight_pin1: true
 
-  - name: front_svg
-    type: pcbdraw
-    options: {format: svg, output: '%f-front.svg'}
-  - name: back_svg
-    type: pcbdraw
-    options: {format: svg, bottom: true, output: '%f-back.svg'}
-  - name: front_png
-    type: pcbdraw
-    options: {format: png, output: '%f-front.png'}
-  - name: back_png
-    type: pcbdraw
-    options: {format: png, bottom: true, output: '%f-back.png'}
+  - name: pdf_sch_print
+    type: pdf_sch_print
 
-  - name: render
+  - name: pcbdraw_svg
+    type: pcbdraw
+    options: {format: svg}
+  - name: pcbdraw_png
+    type: pcbdraw
+    options: {format: png}
+  - name: pcbdraw_svg_bottom
+    type: pcbdraw
+    options: {format: svg, bottom: true}
+  - name: pcbdraw_png_bottom
+    type: pcbdraw
+    options: {format: png, bottom: true}
+
+  - name: render_3d
     type: render_3d
     options:
-      output: '%f-3d.png'
       download: false
       download_lcsc: false
       rotate_x: 1
@@ -124,7 +160,7 @@ outputs:
       download: false
       download_lcsc: false
 
-  - name: navigator
+  - name: release_navigator
     type: navigate_results
     options:
       output: index.html

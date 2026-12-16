@@ -56,6 +56,16 @@ jobs:
           path: build/kibot-outputs/
           if-no-files-found: error
 
+      - name: Upload JLCPCB Gerbers, BOMs and CPLs for all boards
+        uses: actions/upload-artifact@v7
+        with:
+          name: JLCPCB
+          path: |
+            build/kibot-outputs/*/*-JLCPCB.zip
+            build/kibot-outputs/*/*_bom_jlc.csv
+            build/kibot-outputs/*/*_cpl_jlc.csv
+          if-no-files-found: error
+
   diff:
     name: KiCad diff
     if: github.event_name == 'pull_request'

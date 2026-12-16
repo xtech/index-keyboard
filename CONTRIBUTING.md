@@ -42,12 +42,15 @@ The [CI workflow](.github/workflows/kibot-commit-check.yaml) builds **left, righ
 
 | Artifact | How to use it |
 | --- | --- |
-| `kibot-outputs` | Extract the ZIP and open each board's `index.html`. Each folder includes the schematic PDF, CSV and interactive BOMs, positions, Gerbers and drills, both PCB views, a 3D render and a STEP model. |
+| `JLCPCB` | Extract the ZIP for the three JLCPCB packages. Each board folder contains `<board>-JLCPCB.zip` (Gerbers, drills and drill maps), `<board>_bom_jlc.csv` (assembly BOM) and `<board>_cpl_jlc.csv` (component placement list). |
+| `kibot-outputs` | Open each board's `index.html`. Each folder includes the same three JLCPCB files, individual plots, schematic PDF, interactive BOM, top and bottom views, 3D render and STEP model. |
 | `kibot-drc` | Open the design rule report for each board. CI checks schematic parity and ignores open connections during placement. DRC errors fail the build after the export attempts. |
 | `pcb-diff.html` | On a PR, download and open this file offline. Select a board, then compare PCB layers, schematics or BOMs. **2D renders** shows both sides even when nothing changed. |
 | `kibot-diffs` | Extract the PR comparison PDFs, plots, per-board viewers and BOM changes. The PR comment links the viewer and both ZIPs. |
 
-**Use these outputs for review only.** The boards are unrouted. Position files use KiCad footprint origins and rotations. The 3D exports include only available models.
+**Use these outputs for review only.** The boards are unrouted. Verify component centers, sides and rotations in the assembly preview before ordering. The 3D exports include only available models.
+
+The JLCPCB assembly BOM and CPL cover fitted PCB parts. The [purchasing BOM](docs/bom/README.md) also includes the hand-fitted display. The build applies [package rotations and offsets](.kibot/jlcpcb_rotation_filter.yaml), then [corrects underside socket placements and checks the package](keyboard/tools/jlc.py). Run the build script for the final CPL.
 
 With the KiCad 10 and KiBot environment from the workflow, run `python3 .github/scripts/kicad.py build` from the repository root. To compare committed changes locally on Linux with Docker, use the [renderer](https://github.com/xtech/kicad-diff-action) revision pinned in the workflow. Both revisions must contain the boards.
 
