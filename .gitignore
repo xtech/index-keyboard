@@ -1,0 +1,25 @@
+# KiCad local state
+*.kicad_prl
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*-backups/
+*.lck
+*.kicad_pro-bak
+fp-info-cache
+_autosave-*
+
+# Rebuild and inspection artifacts
+__pycache__/
+.venv/
+build/
+*.pyc
+
+# Local SolidCraft backups and locks
+*.sc.bak
+.~*.sc.lock
+
+# Local editor and OS state
+.DS_Store
+Thumbs.db
+*.swp
+*~

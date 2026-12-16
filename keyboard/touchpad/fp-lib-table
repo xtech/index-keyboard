@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Keyboard")(type "KiCad")(uri "${KIPRJMOD}/../Keyboard.pretty")(options "")(descr "MTCH6102 7x6 sensing electrodes"))
+)

@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Angle")(type "KiCad")(uri "${KIPRJMOD}/../Angle.kicad_sym")(options "")(descr "AS5047P in 3.3 V mode"))
+  (lib (name "Microphone")(type "KiCad")(uri "${KIPRJMOD}/../Microphone.kicad_sym")(options "")(descr "MP34DT05-A top-port PDM microphone"))
+)

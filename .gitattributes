@@ -1,0 +1,8 @@
+* text=auto
+keyboard/tools/kicad-cli text eol=lf
+*.sc binary
+*.3mf binary
+*.stl binary
+*.pdf binary
+*.png binary
+*.gif binary

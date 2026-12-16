@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72mm" height="56mm" viewBox="0 0 72 56">
+  <title>INDEX · HS32B01A cover · outside contour and rear ink mask</title>
+  <desc>Cut only the outer contour from 1.5 mm clear sheet. Print the black border on the back.</desc>
+  <path fill="#101216" fill-rule="evenodd"
+        d="M 4.5,0 H 67.5 a 4.5,4.5 0 0 1 4.5,4.5 V 51.5 a 4.5,4.5 0 0 1 -4.5,4.5
+           H 4.5 a 4.5,4.5 0 0 1 -4.5,-4.5 V 4.5 a 4.5,4.5 0 0 1 4.5,-4.5 Z
+           M 2.6,2.7 H 69.4 V 53.3 H 2.6 Z"/>
+</svg>

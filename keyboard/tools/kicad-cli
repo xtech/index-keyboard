@@ -1,0 +1,39 @@
+#!/bin/sh
+# Use a native KiCad CLI when available. The Linux fallback also works
+# in containers where spawning another Flatpak sandbox is unavailable.
+set -eu
+native=$(command -v kicad-cli || :)
+if [ -n "$native" ] && ! [ "$native" -ef "$0" ]; then
+    exec "$native" "$@"
+fi
+
+for prefix in "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak" /var/lib/flatpak; do
+    app=$prefix/app/org.kicad.KiCad/current/active
+    [ -x "$app/files/bin/kicad-cli" ] || continue
+    runtime=$(sed -n 's/^runtime=//p' "$app/metadata")
+    sdk=$prefix/runtime/$runtime/active/files
+    loader=$sdk/lib64/ld-linux-x86-64.so.2
+    [ -x "$loader" ] || continue
+    app=$app/files
+    libs=$prefix/runtime/org.kicad.KiCad.Library
+    sym=$libs.Symbols/x86_64/stable/active/files
+    fp=$libs.Footprints/x86_64/stable/active/files
+    # Isolate all generated KiCad settings. With an explicit dynamic
+    # loader KiCad looks for .kiface modules alongside the loader itself.
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cp "$loader" "$tmp/loader"
+    ln -s "$app"/bin/*.kiface "$tmp/"
+    export HOME=$tmp TMPDIR=$tmp XDG_CONFIG_HOME=$tmp/config XDG_CACHE_HOME=$tmp/cache
+    export XDG_DATA_HOME=$tmp/data XDG_DATA_DIRS=$app/share:$sdk/share:/usr/share
+    export KICAD_STOCK_DATA_HOME=$app/share/kicad
+    export KICAD10_SYMBOL_DIR=${KICAD10_SYMBOL_DIR:-$sym/symbols}
+    export KICAD10_FOOTPRINT_DIR=${KICAD10_FOOTPRINT_DIR:-$fp/footprints}
+    export KICAD10_3DMODEL_DIR=${KICAD10_3DMODEL_DIR:-$libs.Packages3D/x86_64/stable/active/files/3dmodels}
+    cfg=$XDG_CONFIG_HOME/kicad/10.0
+    mkdir -p "$cfg"
+    cp "$sym/template/sym-lib-table" "$fp/template/fp-lib-table" "$cfg/"
+    "$tmp/loader" --library-path "$app/lib:$sdk/lib/x86_64-linux-gnu:$sdk/lib" "$app/bin/kicad-cli" "$@"
+    exit
+done
+exec flatpak run --command=kicad-cli org.kicad.KiCad "$@"

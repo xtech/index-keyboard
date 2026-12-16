@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Touchpad")(type "KiCad")(uri "${KIPRJMOD}/../Touchpad.kicad_sym")(options "")(descr "INDEX fixed trackpad"))
+)
