@@ -1,0 +1,130 @@
+kibot:
+  version: 1
+
+global:
+  field_lcsc_part: JLC
+  # Match the schematic-based parts lists in docs/bom.
+  use_pcb_fields: false
+
+preflight:
+  drc:
+    # INDEX is at placement. Keep all other checks, including schematic parity.
+    ignore_unconnected: true
+    schematic_parity: true
+
+outputs:
+  - name: bom
+    type: bom
+    options:
+      output: '%f_bom_jlc.csv'
+      format: CSV
+      group_fields: [Value, Footprint, JLC, MPN]
+      parse_value: false
+      kicad_dnp_applied: 'yes'
+      ref_separator: ','
+      csv:
+        hide_pcb_info: true
+        hide_stats_info: true
+      columns:
+        - field: References
+          name: Designator
+        - Value
+        - Footprint
+        - field: JLC
+          name: 'LCSC Part #'
+        - MPN
+
+  - name: position
+    type: position
+    comment: KiCad footprint origins for placement review
+    options:
+      output: '%f-positions.csv'
+      format: CSV
+      units: millimeters
+      separate_files_for_front_and_back: false
+      only_smd: false
+      use_aux_axis_as_origin: false
+
+  - name: gerbers
+    type: gerber
+    dir: fabrication
+    layers: [copper, F.Silkscreen, B.Silkscreen, F.Mask, B.Mask, F.Paste, B.Paste, Edge.Cuts]
+    options:
+      use_protel_extensions: true
+      inner_extension_pattern: '.g%n'
+      use_gerber_x2_attributes: false
+      create_gerber_job_file: false
+      subtract_mask_from_silk: true
+      disable_aperture_macros: true
+      gerber_precision: 4.6
+
+  - name: drills
+    type: excellon
+    dir: fabrication
+    options:
+      pth_and_npth_single_file: false
+      metric_units: true
+      route_mode_for_oval_holes: false
+      output: '%f%i.%x'
+      pth_id: '-PTH'
+      npth_id: '-NPTH'
+
+  - name: fabrication
+    type: compress
+    options:
+      output: '%f-gerbers-drill.zip'
+      files:
+        - from_output: gerbers
+          dest: .
+        - from_output: drills
+          dest: .
+
+  - name: schematic
+    type: pdf_sch_print
+    options:
+      output: '%f-schematic.pdf'
+
+  - name: interactive_bom
+    type: ibom
+    options:
+      output: '%f-ibom.html'
+      highlight_pin1: true
+
+  - name: front_svg
+    type: pcbdraw
+    options: {format: svg, output: '%f-front.svg'}
+  - name: back_svg
+    type: pcbdraw
+    options: {format: svg, bottom: true, output: '%f-back.svg'}
+  - name: front_png
+    type: pcbdraw
+    options: {format: png, output: '%f-front.png'}
+  - name: back_png
+    type: pcbdraw
+    options: {format: png, bottom: true, output: '%f-back.png'}
+
+  - name: render
+    type: render_3d
+    options:
+      output: '%f-3d.png'
+      download: false
+      download_lcsc: false
+      rotate_x: 1
+      rotate_y: 1
+      ray_tracing: false
+
+  - name: step
+    type: export_3d
+    options:
+      output: '%f.step'
+      origin: grid
+      no_virtual: true
+      include_silkscreen: true
+      include_pads: true
+      download: false
+      download_lcsc: false
+
+  - name: navigator
+    type: navigate_results
+    options:
+      output: index.html
