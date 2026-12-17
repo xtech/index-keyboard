@@ -120,6 +120,8 @@ class Sheet:
         if not pwr and orderable and not dnp:
             code, mpn = stock.selection(value, footprint)
             fields += [field('JLC', code, (x, y), False), field('MPN', mpn, (x, y), False)]
+            if code in stock.HAND:
+                fields.append(field('Assembly', 'Hand', (x, y), False))
         pins = {}
         c, s = math.cos(math.radians(rotation)), math.sin(math.radians(rotation))
         for sub in many(lib, 'symbol'):

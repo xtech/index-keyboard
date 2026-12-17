@@ -16,7 +16,9 @@ CONFIG = ".kibot.yaml"
 
 def projects():
     """Use the same project list for exports and PR comparisons."""
-    boards = sorted(Path("keyboard").rglob("*.kicad_pcb"))
+    # The derived assembly board has no source schematic.
+    boards = sorted(p for p in Path("keyboard").rglob("*.kicad_pcb")
+                    if p != Path("keyboard/joined/joined.kicad_pcb"))
     missing = {"left", "right", "touchpad"} - {pcb.stem for pcb in boards}
     if missing:
         raise SystemExit(f"Missing boards: {', '.join(sorted(missing))}")
@@ -43,6 +45,10 @@ def build(project):
     with tempfile.TemporaryDirectory() as temp:
         shutil.copytree("keyboard", Path(temp) / "keyboard")
         source = Path(temp) / project
+        if board == "right":
+            # Only the manufacturing copy carries the USB handling rail.
+            subprocess.run([sys.executable, "keyboard/tools/rail.py",
+                            source.with_suffix(".kicad_pcb")], check=True)
         args = ["kibot", "-c", CONFIG, "-d", directory,
                 "-b", source.with_suffix(".kicad_pcb"), "-e", source.with_suffix(".kicad_sch")]
         # Run DRC separately so violations don't suppress the review outputs.
@@ -118,11 +124,14 @@ def main():
     if args.command == "build":
         directory = BUILD / "kibot-outputs"
         directory.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile("docs/bom/hand.csv", directory / "hand.csv")
         (directory / "README.txt").write_text(
             "INDEX is unrouted. Do not send these files to fabrication.\n"
-            "Open index.html in each board folder to review its outputs.\n"
-            "Each board has a -JLCPCB.zip, _bom_jlc.csv and _cpl_jlc.csv.\n"
-            "Verify pickup points, sides and rotations in the assembly preview.\n"
+            "The joined folder combines all three PCBs into one four-layer assembly job.\n"
+            "Read joined/README.txt and use the joined Gerber ZIP, BOM and CPL together.\n"
+            "Open index.html in each source board folder to review a standalone board.\n"
+            "If quoting separate jobs, use the unprefixed hand.csv. The standalone right\n"
+            "board includes its handling rail and the standalone touchpad assembles on Bottom.\n"
             "3D views include only components with available models.\n"
         )
     failed = []
@@ -142,6 +151,9 @@ def main():
         raise SystemExit(f"Failed boards: {', '.join(failed)}")
     if args.command == "diff":
         combine(boards)
+    else:
+        subprocess.run([sys.executable, "keyboard/tools/plot_joined.py", directory,
+                        "--bundle", BUILD / "JLCPCB.zip"], check=True)
 
 
 if __name__ == "__main__":

@@ -38,19 +38,23 @@ The board checker expects **unrouted** boards. It counts open connections separa
 
 ## KiCad CI
 
-The [CI workflow](.github/workflows/kibot-commit-check.yaml) builds **left, right and touchpad** on branch pushes, pull requests and manual runs. Both jobs discover boards under `keyboard/<board>/<board>.kicad_pcb` with matching project and root schematic files.
+The [CI workflow](.github/workflows/kibot-commit-check.yaml) builds **left, right and touchpad** on branch pushes, pull requests and manual runs. Both jobs discover source boards under `keyboard/<board>/<board>.kicad_pcb` with matching project and root schematic files. The [joined layout](keyboard/joined/README.md) is a derived board. It has no separate schematic. After all three exports pass, CI regenerates the joined board directly from those source files. The saved joined PCB is a local review copy.
 
 | Artifact | How to use it |
 | --- | --- |
-| `JLCPCB` | Extract the ZIP for the three JLCPCB packages. Each board folder contains `<board>-JLCPCB.zip` (Gerbers, drills and drill maps), `<board>_bom_jlc.csv` (assembly BOM) and `<board>_cpl_jlc.csv` (component placement list). |
-| `kibot-outputs` | Open each board's `index.html`. Each folder includes the same three JLCPCB files, individual plots, schematic PDF, interactive BOM, top and bottom views, 3D render and STEP model. |
+| `JLCPCB.zip` | Extract once for a single four-layer, top-side assembly job. Use `joined-JLCPCB.zip` for Gerbers and drills, `joined_bom_jlc.csv` for parts and `joined_cpl_jlc.csv` for placements. Keep `joined-hand.csv` for hand assembly. Read `README.txt` before quoting. |
+| `kibot-outputs` | Open `joined/joined.kicad_pcb` for the combined layout or each source board's `index.html` for standalone exports. Each source folder includes separate JLCPCB files, individual plots, schematic PDF, interactive BOM, top and bottom views, 3D render and STEP model. |
 | `kibot-drc` | Open the design rule report for each board. CI checks schematic parity and ignores open connections during placement. DRC errors fail the build after the export attempts. |
 | `pcb-diff.html` | On a PR, download and open this file offline. Select a board, then compare PCB layers, schematics or BOMs. **2D renders** shows both sides even when nothing changed. |
 | `kibot-diffs` | Extract the PR comparison PDFs, plots, per-board viewers and BOM changes. The PR comment links the viewer and both ZIPs. |
 
 **Use these outputs for review only.** The boards are unrouted. Verify component centers, sides and rotations in the assembly preview before ordering. The 3D exports include only available models.
 
-The JLCPCB assembly BOM and CPL cover fitted PCB parts. The [purchasing BOM](docs/bom/README.md) also includes the hand-fitted display. The build applies [package rotations and offsets](.kibot/jlcpcb_rotation_filter.yaml), then [corrects underside socket placements and checks the package](keyboard/tools/jlc.py). Run the build script for the final CPL.
+The JLCPCB BOM, CPL and paste layers cover only reflow parts. The [purchasing BOM](docs/bom/README.md) includes every installed component. Codes in [stock.HAND](keyboard/tools/stock.py) get the hidden field `Assembly=Hand` and appear in [hand.csv](docs/bom/hand.csv). Run `python3 keyboard/tools/cost.py` for the [one-off estimate](docs/bom/cost.md).
+
+The separate right job adds the [USB handling rail](keyboard/tools/rail.py) to a temporary copy of the right board. The actual case outline stays in KiCad. KiBot applies [package rotations](.kibot/jlcpcb_rotation_filter.yaml), then [checks the exports](keyboard/tools/jlc.py) against the original board. Checks include assembly side, stencil openings, archive layers and matching BOM/CPL references. Use the build script for the complete package.
+
+Run `python3 keyboard/tools/plot_joined.py build/kibot-outputs` to repeat just the joined export after KiBot. It writes `build/JLCPCB.zip` after checking the regenerated layout, four copper layers, single top stencil, BOM/CPL agreement and all four guide segments on each face. The joined job omits the handling rail. L/R/T prefixes identify the source boards. KiBot already inverts the bottom-side touchpad angles. The merge preserves those angles while turning the pad over and rotates the right placements by −90°.
 
 With the KiCad 10 and KiBot environment from the workflow, run `python3 .github/scripts/kicad.py build` from the repository root. To compare committed changes locally on Linux with Docker, use the [renderer](https://github.com/xtech/kicad-diff-action) revision pinned in the workflow. Both revisions must contain the boards.
 
@@ -67,6 +71,7 @@ Find the build in `build/kibot-outputs/` and the viewer in `build/pcb-diff.html`
 | Layout, mounts or shared dimensions | [geometry.py](keyboard/tools/geometry.py) supplies coordinates to both KiCad and SolidCraft generators. |
 | Circuits and key matrix | [circuit.py](keyboard/tools/circuit.py), [matrix.py](keyboard/tools/matrix.py), [knob.py](keyboard/tools/knob.py) and [touchpad.py](keyboard/tools/touchpad.py) |
 | Placements and footprints | [pcb_layout.py](keyboard/tools/pcb_layout.py), [touchpad.py](keyboard/tools/touchpad.py), [electrodes.py](keyboard/tools/electrodes.py) and [Keyboard.pretty](keyboard/Keyboard.pretty) |
+| Joined assembly | [joined.py](keyboard/tools/joined.py) creates the placement copy with its own references, isolated nets and cut allowance. The analysis and diff jobs use the individual source projects. |
 | Component selection | [parts.csv](keyboard/parts.csv) maps value and footprint to exact part numbers. See [sourcing](docs/bom/README.md). |
 | Printed parts or assemblies | [Enclosure generators](case/README.md#rebuild), [assembly and renders](case/assembly/README.md#reproduce-the-images) and [static mockup](case/mockup/README.md#verification-and-rebuild) |
 | Display or audio | [Browser app](preview/index.html) and [microphone example](firmware/audio/README.md) |

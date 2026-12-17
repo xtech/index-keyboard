@@ -1137,6 +1137,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Assembly" "Hand" (at 179.07 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "766068d3-017d-5b9d-bce8-74c20fc14acc"))
 		(pin "2" (uuid "0248be55-103d-58c3-80f6-974edf1df339"))
 		(pin "3" (uuid "98858500-d627-5e8d-8916-da1ff0b8b81b"))

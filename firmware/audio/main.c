@@ -103,7 +103,9 @@ static void start_capture(void) {
     pio_sm_restart(pio0, SM);
     pio_sm_exec(pio0, SM, pio_encode_jmp(offset));
     next_block = 0;
-    discard = 11; // ST DS12239 Table 2 specifies 10 ms from first CLK to valid data.
+    // MSM261DGT003 DS-042 p. 3. Budget 20 ms power-up, 10 ms mode change
+    // and 200 us wake-up, rounded up to whole 1 ms DMA blocks.
+    discard = 31;
     for (unsigned i = 0; i < 2; ++i) {
         dma_channel_config c = dma_channel_get_default_config(dma[i]);
         channel_config_set_read_increment(&c, false);

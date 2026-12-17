@@ -6,6 +6,8 @@ A single right USB-C port carries USB 2.0 data and powers both halves. The left 
 
 Each half has a bare [RP2350B](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), 4 MiB QSPI flash, 12 MHz crystal and a dedicated 1.1 V linear regulator for the core. U3 supplies 3.22 V on the left with a TLV75801PDRVR and 3.3 V on the right with an AP2112K-3.3. Use the [RP2350 hardware design guide](https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf) when routing. Preserve local bypasses, the crystal return and a continuous USB reference plane. Confirm the final board stack with the fabricator before setting USB differential dimensions.
 
+The [low-volume build](bom/cost.md) uses a four-layer 1.6 mm stack on all three boards. Plan a continuous ground reference under USB and the crystal. Recalculate the differential pair for the actual dielectric and copper thicknesses. Verify the QFN escape, bypass loops and impedance. Keep high-current returns away from the sensor and microphones.
+
 Positions below use the local PCB coordinates in [geometry.py](../keyboard/tools/geometry.py), in millimetres. Viewed from above with the keys facing up, positive X points right and positive Y points toward the operator. Heights are measured from the desk.
 
 Align the key fields at SW4. It sits at local Y = 47 mm on the left and Y = 27 mm on the right. The left board reaches 75 mm behind SW4 to accommodate the TFT, 18 mm farther than the right board. Both halves use a 19.05 mm pitch. From the number row down, the four six-key rows shift to the right by 0, ¼, ½ and 1 key on each hand.
@@ -33,7 +35,7 @@ Read [Hynetek’s status registers](https://www.hynetek.com/uploadfiles/site/219
 
 ### Protected feed and programming
 
-Right [U17](https://www.ti.com/lit/ds/symlink/tps2596.pdf) feeds the local Schottky and J3. The 909 Ω current-limit resistor sets about 1 A nominal. The divider targets about 3.95 V turn-on and 5.58 V overvoltage cutoff. The local rail called +5V is downstream of a Schottky on each board. Expect a diode drop and additional cable loss on the left. Confirm startup, transients, cable drop, LDO temperature and dropout with both halves loaded.
+Right [U17](https://www.ti.com/lit/ds/symlink/tps2596.pdf) feeds the local Schottky and J3. R21 and R34 in parallel (1 kΩ and 10 kΩ) give 909.1 Ω for about 1 A nominal. The divider runs from VBUS through R18 + R22 (30 + 2.4 kΩ) to EN/UVLO, then R19 + R33 (3.3 kΩ + 820 Ω) to OVLO and R20 (10 kΩ) to ground. These 1% parts preserve the nominal 3.95 V turn-on and 5.58 V overvoltage cutoff. The local rail called +5V is downstream of a Schottky on each board. Expect a diode drop and additional cable loss on the left. Confirm startup, transients, cable drop, LDO temperature and dropout with both halves loaded.
 
 Use a straight-through five-position JST GH cable between J3 connectors. Pin numbers refer to the contacts, independent of how each housing looks from behind. Verify continuity before applying power. Disconnect USB power before attaching or removing the split cable.
 
@@ -109,7 +111,9 @@ The [voice schematic](schematics/right.pdf#page=4) places **SW30 one key pitch l
 | Inner channel | MIC1 DOUT passes through U22A and U20 to GP32. R66 holds the MCU input low when muted. |
 | Outer channel | MIC2 DOUT passes through U22B and U21 to GP33. R67 holds the MCU input low when muted. |
 
-The two [MP34DT05-A microphones](https://www.st.com/resource/en/datasheet/mp34dt05-a.pdf#page=4) use **separate data lines**. Both LR pins are grounded so they report the same low clock phase. Each DOUT floats during the other half-cycle. R64 and R65 bias those nodes low. [U22’s Schmitt inputs](https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf) condition slow transitions before the [tri-state buffers](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf). Keep raw data short and separate from the gated nets, USB, motor phases and flag pulses. Keep the clock return plane continuous.
+The two [MSM261DGT003 microphones](https://dfimg.dfrobot.com/5d57611a3416442fa39bffca/wiki/d2c58ceeebf0ab6a527b0c37c0ef525e.pdf#page=7) use **separate data lines**. Both LR pins are grounded so they report the same low clock phase. Each DOUT floats during the other half-cycle. R64 and R65 bias those nodes low. [U22’s Schmitt inputs](https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf) condition slow transitions before the [tri-state buffers](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf). Keep raw data short and separate from the gated nets, USB, motor phases and flag pulses. Keep the clock return plane continuous.
+
+The 4 × 2 mm packages sit 1.10 mm left of their port centers. Use the six-pad MSM261DGT003 footprint and the [updated gasket](../case/right/mic-gasket.svg). Each microphone has 100 nF and 10 µF bypass capacitors. Recheck startup, inrush and the 3.3 V rail with this extra 18 µF nominal bulk capacitance. The [capture firmware](../firmware/audio/README.md) discards the first 31 ms after clock start or resume.
 
 While the USB device is configured and awake, PTT release leaves power and clock running. The buffers disconnect both outputs independently of firmware. Audio remains present on the microphone side. The [bench firmware](../firmware/audio/README.md) clears capture history and returns PCM zeros on release. A stream of low PDM bits would decode as a large DC offset. Hardware gating cannot recall any samples already sent to USB or stored by the host.
 
@@ -117,7 +121,7 @@ The [top ports](../case/README.md#push-to-talk-and-microphones) are at (55, 10) 
 
 Before routing or production, validate the following on a test fixture.
 
-1. Check both raw logic levels against U22 thresholds at the intended 3.3 V, loading and temperature. ST gives limits at 1 mA. Those limits alone do not guarantee the full Schmitt threshold margins. Measure both clock edges and data setup at GP32 and GP33.
+1. Check both raw logic levels against U22 thresholds at the intended 3.3 V, loading and temperature. DS-042 specifies typical test conditions of 1.8 V and 2.4 MHz. Measure the margins at 3.3 V and 2.048 MHz. Measure both clock edges and data setup at GP32 and GP33.
 2. With the clock running, probe each raw and gated pair while pressing and releasing SW30. Verify idle lows, boot behavior, bounce, immediate hardware blocking, and the last USB packet after release.
 3. Test the final foam seals, response near the top of the speech band and noise from the keys, motor and flags. Compare gain and phase before applying the steering delay.
 
@@ -156,7 +160,7 @@ Use a [XFCN PZ254V-11-10P](https://jlcpcb.com/partdetail/C492409) straight 2.54 
 
 ## Fixed right trackpad
 
-The [right thumb controls](schematics/right.pdf#page=6) connect to a [54 × 50 mm two-layer PCB](../keyboard/touchpad/touchpad.kicad_pcb) centered at (3, 115) mm. Both KiCad boards share the right-hand datum. The controller and passives sit on the underside along the rear margin, clear of the electrodes. One [XFCN PZ254V-21-05-A60-1500 strip](https://jlcpcb.com/partdetail/XFCN-PZ254V_21_05_A601500/C46971099) passes through both boards. J8 on the [right BOM](bom/right.csv) accounts for this part. J1 and the printed electrodes E1 are omitted from the [trackpad BOM](bom/touchpad.csv).
+The [right thumb controls](schematics/right.pdf#page=6) connect to a [54 × 50 mm four-layer PCB](../keyboard/touchpad/touchpad.kicad_pcb) centered at (3, 115) mm. Both KiCad boards share the right-hand datum. The controller and passives sit on the underside along the rear margin, clear of the electrodes. One [XFCN PZ254V-21-05-A60-1500 strip](https://jlcpcb.com/partdetail/XFCN-PZ254V_21_05_A601500/C46971099) passes through both boards. J8 on the [right BOM](bom/right.csv) accounts for this part. J1 and the printed electrodes E1 are omitted from the [trackpad BOM](bom/touchpad.csv).
 
 | Right J8 → trackpad J1 | Signal | Right controller | Trackpad |
 | ---: | --- | --- | --- |
@@ -177,7 +181,7 @@ The [right thumb controls](schematics/right.pdf#page=6) connect to a [54 × 50 m
 
 The [MTCH6102-I/MV circuit](schematics/touchpad.pdf) tracks **one finger** by measuring the self-capacitance of seven columns and six rows. The [Microchip reference circuit](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=6) uses 1.8 kΩ pull-ups on SCL and SDA, 4.7 kΩ on the active-low INT output and 20 kΩ on RESET. C1 is the 100 nF bypass by pins 16 and 17. C2 provides 10 µF bulk capacitance. Check effective capacitance under bias. The 4 × 4 mm UQFN has a different [pinout](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=5) from the SSOP version. Check the center pad and stencil against the [Microchip land drawing](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=41) before release.
 
-E1 contains 97 full and clipped diamond lands. The **42 × 36 mm copper field** centers at (3, 116) mm. Its outer sensing centers span 36 × 30 mm. The pitch is 6 mm with a 0.30 mm diagonal gap. Each island has a net assignment and still needs routing. Connect each row and column separately. Keep solid planes and switching traces clear of the field. Test with the [insulating overlay](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=10) bonded, including during tuning.
+E1 contains 97 full and clipped diamond lands. The **42 × 36 mm copper field** centers at (3, 116) mm. Its outer sensing centers span 36 × 30 mm. The pitch is 6 mm with a 0.30 mm diagonal gap. Each island has a net assignment and still needs routing. Connect each row and column separately. A four-layer keepout blocks copper pours behind the field. Keep switching traces clear when routing. Test with the [insulating overlay](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=10) bonded, including during tuning.
 
 Use the 7-bit I²C address **0x25**. The electrode order is RX0–6 from left to right and RX7–12 from rear to front. Leave RX13 and RX14 open. The factory configuration expects nine columns, so [set the layout at startup](https://ww1.microchip.com/downloads/en/DeviceDoc/40001750A.pdf#page=26) before reporting motion.
 

@@ -1406,6 +1406,7 @@
 		)
 		(property "JLC" "C492409" (at 109.22 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "PZ254V-11-10P" (at 109.22 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 109.22 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "a10d295f-5d73-5147-a617-b52ad267b18a"))
 		(pin "2" (uuid "a497c495-42bf-572f-956f-294056b2f7ed"))
 		(pin "3" (uuid "8eb47be4-fd61-5e5b-88a1-c688df85a5c9"))
@@ -1635,6 +1636,7 @@
 		)
 		(property "JLC" "C19632786" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "HS32B01A" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(instances
 			(project "left"
 				(path "/45c6fd4a-d2e1-5a7d-bf38-69bba0356b1c/b7e5a35e-788e-50f1-b617-5b2bc9aee343"

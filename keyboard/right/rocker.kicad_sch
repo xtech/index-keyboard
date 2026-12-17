@@ -885,6 +885,7 @@
 		(property "Description" "Resistor" (at 127 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "JLC" "C2936637" (at 127 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "RC2512FK-7W20RL" (at 127 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 127 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "0ee0a2ce-febf-5fff-9169-3f316ec10bec"))
 		(pin "2" (uuid "8ff42d81-dfed-591d-9b02-9077e756a913"))
 		(instances
@@ -920,6 +921,7 @@
 		(property "Description" "Inductor" (at 165.1 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "JLC" "C364093" (at 165.1 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "SLP0810R-102MTT" (at 165.1 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 165.1 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "4ad047dc-dff4-5218-8891-f1153813cc6f"))
 		(pin "2" (uuid "83ffcad8-8e4b-5f34-9e5e-60912fbbc1e0"))
 		(instances
@@ -961,6 +963,7 @@
 		(property "Description" "Inductor" (at 209.55 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "JLC" "C364093" (at 209.55 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "SLP0810R-102MTT" (at 209.55 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 209.55 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "a14b24ec-7a01-5100-a50a-6d16107d6e01"))
 		(pin "2" (uuid "4139930e-c7d6-5196-bdd3-b82e0eb91bf5"))
 		(instances

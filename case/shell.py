@@ -28,9 +28,9 @@ TOUCH_STANDOFF = 8.2
 TOUCH_COVER = (TOUCH_SIZE[0]+2, TOUCH_SIZE[1]+2, 2)
 TOUCH_RADIUS = 2.5
 TOUCH_BOND = .1
-MIC_SEAT = 1.6  # Above PCB. Allow 1.0 mm package height and 0.6 mm compressed foam.
-MIC_GASKET = (3.8, 2.8, .8)
-MIC_GASKET_HOLE = 1.4
+MIC_SEAT = 1.6  # Above PCB. Allow 1.1 mm package height and 0.5 mm compressed foam.
+MIC_SIZE = (4, 2, 1.1)  # MSM261DGT003, long axis parallel to the rear edge.
+MIC_GASKET = (3.2, 1.1, .7)  # Outside diameter, bore and free thickness including adhesive.
 
 
 def local(p):
@@ -221,7 +221,7 @@ def fascia(side):
     p.add("solid.chamfer", name="Window lip", edges=[[cx,-cy-ry,11.9]], distance=0.7)
     if side == "right":
         # A separate vertical tube follows each top port. The foam closes
-        # the last 0.6 mm of the path without rigid contact with the PCB.
+        # the last 0.5 mm of the path without rigid contact with the PCB.
         for n,(x,y) in enumerate(MIC_PORTS,1):
             p.add("solid.cylinder", name=f"MIC{n} gasket seat", operation="join",
                   base=[x,-y,"micSeat"], diameter="micBoss", height="headRelief - micSeat + 0.1")

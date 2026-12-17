@@ -14,7 +14,7 @@ CASE = OUT.parent
 sys.path[:0] = [str(CASE), str(CASE.parent / "keyboard" / "tools")]
 from shell import Part, local, mounts, LCD_STANDOFF, LENS_XY, LENS, LENS_RADIUS
 from shell import TOUCH_STANDOFF, TOUCH_COVER, TOUCH_RADIUS, TOUCH_BOND
-from shell import MIC_SEAT, MIC_GASKET, MIC_GASKET_HOLE
+from shell import MIC_SEAT, MIC_SIZE, MIC_GASKET
 from geometry import TOUCH_BOARD_XY, TOUCH_BOARD_SIZE, TOUCH_XY, TOUCH_HEADER, TOUCH_MOUNTS
 from geometry import keys, key_width, PITCH, outline, rear, rear_ports, CLICKS, rocker_xy
 from geometry import FIXED_LCD, LCD_SIZE, LCD_HEADER, LCD_MOUNTS, MIC_OFFSET, MIC_PORTS
@@ -216,15 +216,16 @@ class Scene(Part):
         cylinder(self,title+" pivot",[x+ay*6.75,y-ax*6.75,pivot],2,13.5,GOLD,[-ay,ax,0])
 
     def microphones(self,ox,oy):
-        w,d,_ = MIC_GASKET
+        outer,inner,_ = MIC_GASKET
+        height = MIC_SIZE[2]
+        circle = [(cos(i*pi/24),sin(i*pi/24)) for i in range(48)]
         for n,(x,y) in enumerate(MIC_PORTS,1):
             port,y = ox+x,oy-y
             center = port-MIC_OFFSET
-            box(self,f"MIC{n}",[center,y,TOP+.5],[4,3,1],MID)
-            outline = [(center+i*w/2,y+j*d/2) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
-            r = MIC_GASKET_HOLE/2
-            bore = [(port+r*cos(i*pi/24),y+r*sin(i*pi/24)) for i in range(48)]
-            prism(self,outline,MIC_SEAT-1,TOP+1,f"MIC{n} gasket",BLACK,[bore])
+            box(self,f"MIC{n}",[center,y,TOP+height/2],MIC_SIZE,MID)
+            outline = [(port+outer*c/2,y+outer*s/2) for c,s in circle]
+            bore = [(port+inner*c/2,y+inner*s/2) for c,s in circle]
+            prism(self,outline,MIC_SEAT-height,TOP+height,f"MIC{n} gasket",BLACK,[bore])
 
     def trackpad(self, ox, oy):
         x,y = ox+TOUCH_BOARD_XY[0],oy-TOUCH_BOARD_XY[1]
@@ -241,7 +242,7 @@ class Scene(Part):
         prism(self,corners,1.6,z,"Touch PCB",PCB,bores)
         box(self,"J8 header",[ox+TOUCH_HEADER[0],oy-TOUCH_HEADER[1],TOP+TOUCH_STANDOFF/2],
             [12.7,2.54,TOUCH_STANDOFF],SLATE)
-        box(self,"MTCH6102",[ox-6,oy-94,z-.25],[4,4,.5],BLACK)
+        box(self,"MTCH6102",[ox-6,oy-95.2,z-.25],[4,4,.5],BLACK)
         x,y = ox+TOUCH_XY[0],oy-TOUCH_XY[1]
         w,d,h = TOUCH_COVER
         z+=1.6

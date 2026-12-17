@@ -12,12 +12,14 @@ import subprocess
 import zipfile
 
 import bom
+import jlc
+import joined
 from geometry import (DIODE, FIXED_LCD, LCD_HEADER, LCD_MOUNTS, LCD_SIZE, MX,
                       LEFT_SPACE_XY, ORIGIN, PITCH, SPACE_XY, TOUCH_BOARD_XY,
                       TOUCH_BOARD_SIZE, deck_shift, keys, key_width, holes,
                       outline, rear, rocker_xy)
 from touchpad import outline as touch_outline
-from pcb import ROOT, TOOLS, rotate
+from pcb import ROOT, TOOLS, placement_zones, rotate
 from sexpr import load, many, one
 
 BASE = ROOT.parent
@@ -38,8 +40,10 @@ def call(*args):
 
 def read_board(name):
     pcb = load(ROOT / name / (name + '.kicad_pcb'))
-    for tag in ('segment','arc','via','zone'):
+    for tag in ('segment','arc','via'):
         require(not many(pcb,tag), f'{name} already contains {tag} copper')
+    require(many(pcb,'zone') == placement_zones(name), f'{name} unexpected zones or missing keepout')
+    jlc.factory_parts(name, pcb)
     expected = touch_outline() if name == 'touchpad' else outline(name)
     def line(a,b):
         return tuple(sorted(tuple(round(float(i),4) for i in p) for p in (a,b)))
@@ -234,6 +238,25 @@ def check_core_supply(side, b):
                 f'{side} {ref} bypass placement')
 
 
+def check_efuse(b):
+    """Keep the original TPS259631 divider taps and current limit with Basic values."""
+    for ref, value in {'R18':'30k', 'R22':'2.4k', 'R19':'3.3k', 'R33':'820',
+                       'R20':'10k', 'R21':'1k', 'R34':'10k'}.items():
+        require(any(p[1:3]==['Value',value] for p in many(b[ref],'property')),
+                f'{ref} must be {value} in the eFuse network')
+    u = b['U17']
+    require(net(u,4)==net(b['R18'],1)==net(b['C25'],1)=='VBUS', 'eFuse supply')
+    require(net(b['R18'],2)==net(b['R22'],1) and net(u,3)==net(b['R22'],2)==net(b['R19'],1),
+            'eFuse 32.4k to EN/UVLO')
+    require(net(b['R19'],2)==net(b['R33'],1) and net(u,8)==net(b['R33'],2)==net(b['R20'],1),
+            'eFuse 4.12k to OVLO')
+    require(net(u,7)==net(b['R21'],1)==net(b['R34'],1)
+            and net(b['R20'],2)==net(b['R21'],2)==net(b['R34'],2)=='GND',
+            'eFuse divider return and parallel 909.1 ohm current limit')
+    require(len({net(u,3), net(u,8), net(u,7), net(b['R18'],2), net(b['R19'],2),
+                 'VBUS', 'GND'}) == 7, 'shorted eFuse settings')
+
+
 def check_display(b):
     """Audit the HS32B01A's CN2 SPI pinout independently of the sheet generator."""
     header = b['J7']
@@ -305,7 +328,7 @@ def check_voice(b):
     only(net(b['U19'],4), 'U19.4 R63.1')
     only('/PTT_N', 'R63.2 U1.44')
     only('/PDM_CLK', 'U1.43 R60.1')
-    only(page+'MIC_CLK', 'R60.2 MIC1.3 MIC2.3')
+    only(page+'MIC_CLK', 'R60.2 MIC1.4 MIC2.4')
     near('U1',43,'R60',3)
     value('U19','SN74LVC2G17')
     value('U22','SN74LVC2G17')
@@ -317,32 +340,32 @@ def check_voice(b):
         value(f'R{n}', v)
     for n in range(60,68):
         ref = f'C{n}'
-        value(ref,'1u' if n in (61,63) else '100n')
+        value(ref,'10u' if n in (61,63) else '100n')
         require(net(b[ref],1)=='+3V3' and net(b[ref],2)=='GND',f'{ref} voice bypass')
     near('U19',5,'C66',2.5)
     near('U22',5,'C67',2.5)
     for i, (lane, pin) in enumerate((('A',40),('B',42))):
         mic, gate = f'MIC{i+1}', f'U{20+i}'
-        value(mic, 'MP34DT05TR-A')
+        value(mic, 'MSM261DGT003')
         value(gate,'SN74LVC1G125')
-        only(page+'RAW_'+lane, f'{mic}.4 U22.{1+2*i} R{64+i}.1')
+        only(page+'RAW_'+lane, f'{mic}.3 U22.{1+2*i} R{64+i}.1')
         only(net(b[gate],2), f'U22.{6-2*i} {gate}.2')
         only('/PDM_'+lane, f'{gate}.4 R{66+i}.1 U1.{pin}')
         require(net(b[mic],1)==net(b[gate],5)=='+3V3',f'{mic} must have continuous power')
-        require(net(b[mic],2)==net(b[gate],3)==net(b[f'R{64+i}'],2)
+        require(net(b[mic],2)==net(b[mic],5)==net(b[mic],6)==net(b[gate],3)==net(b[f'R{64+i}'],2)
                 ==net(b[f'R{66+i}'],2)=='GND', f'{mic} LR, ground and pulldowns')
         near(mic,1,f'C{60+i*2}',2.5)
         near(mic,1,f'C{61+i*2}',3.5)
         near(gate,5,f'C{64+i}',2.5)
-        # ST DS12239 Fig 12, clockwise rotation. The sound port is on top.
+        # DS-042 p.9 shows the bottom view. Mirror it, then turn the port right.
         lands = many(b[mic],'pad')
-        require(len(lands)==8 and all(p[2]=='smd' for p in lands),f'{mic} HCLGA lands')
-        for n,pos in enumerate(((-.675,.425),(.675,.425),(.675,-.425),(-.675,-.425)),1):
+        require(len(lands)==6 and all(p[2]=='smd' for p in lands),f'{mic} LGA lands')
+        for n in range(1,7):
             pad = next(p for p in lands if p[1]==str(n))
-            require(tuple(pose(pad)[:2])==pos and list(map(float,one(pad,'size')[1:]))==[.95,.40],
-                    f'{mic}.{n} signal land')
-        ring = {tuple(pose(p)[:2]) for p in lands if p[1]=='5' and one(p,'net')[-1]=='GND'}
-        require(ring=={(-1.725,0),(1.725,0),(0,1.225),(0,-1.225)},f'{mic} ground ring')
+            x = -2 + .743 + .64/2 + .94*min(n-1,6-n)
+            y = (.60+.57)/2 if n <= 3 else -(.60+.57)/2
+            require(math.dist(pose(pad)[:2],(x,y)) < .001 and
+                    list(map(float,one(pad,'size')[1:]))==[.64,.57], f'{mic}.{n} contact')
 
 
 def verify_interface(boards):
@@ -350,6 +373,7 @@ def verify_interface(boards):
     check_touchpad(boards['touchpad'],boards['right'])
     check_left_supply(boards['left'])
     check_display(boards['left'])
+    check_efuse(boards['right'])
     check_voice(boards['right'])
     for side in HALVES:
         b = boards[side]
@@ -478,6 +502,7 @@ if __name__ == '__main__':
     names = HALVES+('touchpad',)
     boards = {n:read_board(n) for n in names}
     verify_interface(boards)
+    joined.verify()
     print('Outlines, 58 matrix keys, PTT gate, PDM pair, TFT, split link, rockers, dial, trackpad and three clicks verified.')
     if not args.no_kicad or args.refresh_stock:
         REPORTS.mkdir(exist_ok=True,parents=True)

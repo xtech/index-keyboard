@@ -292,10 +292,12 @@ def layout():
     place('J1',TOUCH_HEADER[0]-5.08,TOUCH_HEADER[1],90,(-3,0))
     for n,(x,y) in TOUCH_MOUNTS.items():
         place(f'H{n-12}',x,y,0,(3.8 if x<cx else -3.8,0))
-    # Orient pins 16 and 17 toward C1, with the I²C bus facing J1.
+    # Orient pins 16 and 17 toward C1, with the I²C bus facing the rear
+    # routing margin to J1. Fit C1 beside U1 to clear the electrode field
+    # while keeping all assembled courtyards 2.5 mm from the board edge.
     x,y = cx-9,cy-21
-    place('U1',x,y,270,(0,-3.15),True)
-    place('C1',x+1,y+3.1,0,(2.3,0),True)
+    place('U1',x,y+1.2,0,(0,-3.3),True)
+    place('C1',x+3.35,y+.6,90,(0,2.1),True)
     place('C2',x-4.5,y+2.6,180,(-3.3,0),True)
     place('R4',x-4.5,y-.4,0,(-3.3,0),True)
     for i in range(3):

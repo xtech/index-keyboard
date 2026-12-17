@@ -1,6 +1,5 @@
 """Read the public JLCPCB listing for each exact C-number. No board files leave the machine."""
 
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal
 import csv
@@ -9,8 +8,20 @@ from functools import cache
 from pathlib import Path
 import re
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
+
+
+# The hand assembly list is for one keyboard, even when two get reflowed.
+# Only exempt known parts with accessible terminals. Keep 0402/0603,
+# fine-pitch, bottom-terminated ICs, the crystals and USB-C in the machine job.
+HAND = {
+    'C41430893', 'C19632786',             # underside sockets and display
+    'C492409', 'C46971099', 'C364093',     # through-hole strips and coils
+    'C202388', 'C512395',                 # service and click switches
+    'C2936637', 'C110921',                # 2512 ballast and SOD-123F rectifier
+    'C189896', 'C22439000',               # 1.25 mm JST GH and 1.27 mm SOIC flash
+}
 
 
 def url(code):
@@ -43,8 +54,12 @@ def parse(code, html):
         raise ValueError(f'{code}: unexpected library class {family}')
     kind = ('Basic' if family == 'base' else
             'Preferred' if details['preferredComponentFlag'] is True else 'Extended')
+    # Library status and allowed assembly service are independent. The
+    # service appears in the listing's rendered specification table.
+    service = re.search(r'>PCBA Type</dt>\s*<dd[^>]*>(.*?)</dd>', html, re.S)
+    pcba = re.sub(r'<[^>]+>', '', service[1]).strip() if service else 'Unknown'
     return dict(JLC=code, MPN=card['componentModelEn'], Manufacturer=card['componentBrandEn'],
-                Package=card['componentSpecificationEn'], Library=kind,
+                Package=card['componentSpecificationEn'], Library=kind, PCBA=pcba,
                 Stock=int(card['overseasStockCount']), USD=str(Decimal(str(card['initialPrice']))),
                 Minimum=int(card['leastPatchNumber']), Loss=int(card['lossNumber']),
                 Presale=int(card['canPresaleNumber']),
@@ -60,12 +75,21 @@ def lookup(code):
         except (URLError,TimeoutError) as error:
             if attempt==2:
                 raise RuntimeError(f'{code}: stock lookup failed') from error
-            time.sleep(2**attempt)
+            if isinstance(error, HTTPError) and error.code == 429:
+                delay = error.headers.get('Retry-After', '')
+                time.sleep(int(delay) if delay.isdigit() else 30)
+            else:
+                time.sleep(2**attempt)
 
 
 def fetch(codes):
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        return {part['JLC']:part for part in pool.map(lookup,sorted(set(codes)))}
+    # Concurrent requests for a whole BOM trigger supplier rate limiting.
+    records = {}
+    for code in sorted(set(codes)):
+        if records:
+            time.sleep(2)
+        records[code] = lookup(code)
+    return records
 
 
 @cache

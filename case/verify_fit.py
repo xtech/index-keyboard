@@ -26,7 +26,7 @@ from assembly.placement import RIGHT_X, RIGHT_Y
 from check import KEY_COUNT, bounds, pads, pose, read_board
 from geometry import CLICKS, LEFT_SPACE_XY, ORIGIN, PITCH, SPACE_XY, key_width, rear, rocker_xy
 from geometry import TOUCH_XY, TOUCH_SIZE, TOUCH_BOARD_XY, TOUCH_BOARD_SIZE, TOUCH_MOUNTS
-from shell import TOUCH_COVER, TOUCH_RADIUS
+from shell import MIC_GASKET, TOUCH_COVER, TOUCH_RADIUS
 from geometry import LCD_ACTIVE, LCD_MOUNTS, MIC_PORTS
 from sexpr import many, one
 from verify_touch import clearance
@@ -498,18 +498,28 @@ def check_microphones(parts, pcb):
     """Follow both independent acoustic paths from the KiCad ports through the fascia."""
     fascia = parts["Right fascia"]
     match(MIC_PORTS,[(55,10),(95,10)],"Microphone axes")
+    match(MIC_GASKET,[3.2,1.1,.7],"Microphone foam dimensions")
     for i,point in enumerate(MIC_PORTS,1):
         ref = f"MIC{i}"
         mic = pcb[ref]
-        if one(mic,"layer")[1]!="F.Cu" or pose(mic)[2]!=0:
+        if mic[1]!="Keyboard:MSM261DGT003" or one(mic,"layer")[1]!="F.Cu" or pose(mic)[2]!=0:
             raise ValueError(f"{ref} top port orientation")
         center = at(mic)
         axis = np.array(point)*[1,-1]
-        match(center+[.78,0],axis,ref+" offset from package")
-        match(extent(parts[ref]),box(*center,PCB_TOP,10.4,4,3)[0],ref+" body")
+        inlet, = (c for c in many(mic,"fp_circle") if one(c,"layer")[1]=="F.Fab")
+        offset = np.array(one(inlet,"center")[1:],float)
+        match(offset,[1.1,0],ref+" offset from package")
+        match(np.linalg.norm(np.array(one(inlet,"end")[1:],float)-offset),.325,ref+" inlet radius")
+        match(center+offset*[1,-1],axis,ref+" inlet alignment")
+        match(extent(parts[ref]),box(*center,PCB_TOP,10.5,4,2)[0],ref+" body")
         foam = ref+" gasket"
-        match(extent(parts[foam]),box(*center,10.4,11,3.8,2.8)[0],ref+" compressed gasket")
-        match(extent(parts[foam+" opening 1"]),box(*axis,10.4,11,1.4,1.4)[0],ref+" foam hole")
+        match(extent(parts[foam]),box(*axis,10.5,11,3.2,3.2)[0],ref+" compressed gasket")
+        opening = parts[foam+" opening 1"]
+        match(extent(opening),box(*axis,10.5,11,1.1,1.1)[0],ref+" foam hole")
+        # Allow 0.15 mm radial alignment error around a maximum Ø0.70 mm inlet.
+        walls = opening[np.ptp(opening[:,:,2],axis=1) > TOL]
+        if axis_distance(walls,axis) < .35+.15:
+            raise ValueError(f"{ref} foam obstructs the inlet")
         if not clear(parts[ref],fascia) or axis_distance(parts["Right plate"],axis)<3:
             raise ValueError(f"{ref} blocked by housing")
         for item,fp in pcb.items():
@@ -523,7 +533,7 @@ def check_microphones(parts, pcb):
             for r in (.93,2.36):
                 match(levels(fascia,axis+r*direction),[11,21.3],ref+" tube wall")
             match(levels(fascia,axis+2.45*direction),[17,21.3],ref+" outer clearance")
-    print("Right microphones: two Ø1.8 mm bores, 40 mm apart, 0.60 mm gasket seats clear")
+    print("Right microphones: two Ø1.8 mm bores, 40 mm apart, 0.50 mm gasket seats clear")
 
 
 def check_trackpad(parts, pcb, keys):

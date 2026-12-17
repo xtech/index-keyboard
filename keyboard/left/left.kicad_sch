@@ -3183,6 +3183,7 @@
 		)
 		(property "JLC" "C110921" (at 66.04 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "PMEG2010AEH,115" (at 66.04 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 66.04 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "22c1101a-ab40-5f46-bf3b-dade7a140997"))
 		(pin "2" (uuid "2d2910de-178a-59e1-9d19-08f5b1787d55"))
 		(instances
@@ -3546,6 +3547,7 @@
 		)
 		(property "JLC" "C22439000" (at 77.47 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "PY25Q32HB-SUH-IR" (at 77.47 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 77.47 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "b4b74cdf-555f-57ca-8d65-cee4961bc067"))
 		(pin "2" (uuid "e9ca2b27-3a3d-5da6-b0c7-16305c40077c"))
 		(pin "3" (uuid "8df95ca3-28c6-5365-8e62-fd8bacb5c299"))
@@ -3824,6 +3826,7 @@
 		)
 		(property "JLC" "C202388" (at 93.98 260.35 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "SKRKAHE020" (at 93.98 260.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 93.98 260.35 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "2f9d2ae7-8210-5eac-93db-d7a10a8a44d3"))
 		(pin "2" (uuid "1d1a8be0-ff26-5d02-91ff-9e2288a45c94"))
 		(instances
@@ -5267,6 +5270,7 @@
 		)
 		(property "JLC" "C202388" (at 161.29 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "SKRKAHE020" (at 161.29 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Assembly" "Hand" (at 161.29 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "6db5c850-094b-5048-b388-0d959c433598"))
 		(pin "2" (uuid "705c81a8-701f-5142-b6da-93705b1bd54e"))
 		(instances
