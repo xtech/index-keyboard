@@ -149,11 +149,11 @@ class JoinedTests(unittest.TestCase):
 
     def test_one_top_reflow(self):
         fitted = jlc.factory_parts('joined', self.board)
-        self.assertEqual(Counter(ref[0] for ref in fitted), {'L':75, 'R':123, 'T':7})
+        self.assertEqual(Counter(ref[0] for ref in fitted), {'L':76, 'R':124, 'T':7})
         self.assertEqual({one(fp,'layer')[1] for fp,_ in fitted.values()}, {'F.Cu'})
         paste = Counter(layer for fp,_ in fitted.values() for pad in many(fp,'pad')
                         for layer in one(pad,'layers')[1:] if layer.endswith('.Paste'))
-        self.assertEqual(paste, {'F.Paste':753})
+        self.assertEqual(paste, {'F.Paste':751})
         # J1 stays top-side and faces east, perpendicular to the saw path.
         usb, _ = fitted['RJ1']
         self.assertEqual(list(map(float,one(usb,'at')[1:])), [219.7,149.5,90])
@@ -238,6 +238,39 @@ class JoinedTests(unittest.TestCase):
                     self.assertEqual(one(new,'layers')[1:], ['B.Cu'])
                     self.assertCountEqual(polygon(new), [(u,-v) for u,v in polygon(old)])
 
+    def test_buck_orientation_and_keepouts(self):
+        from check import net, pads
+        zones = {one(z,'name')[1]: z for z in many(self.board,'zone')}
+        for prefix,side,axis in (('L','left',0), ('R','right',1)):
+            with self.subTest(side=side):
+                coil = self.parts[prefix+'L3']
+                self.assertEqual(net(coil,1), side+'/+1V1')
+                self.assertEqual(net(coil,2), side+'/VREG_LX')
+                # The marked end faces left on LL3 and up on the rotated RL3.
+                ends = pads(coil)
+                self.assertLess(ends['1'][axis], ends['2'][axis])
+                zone = zones[side+' VREG_LX']
+                self.assertEqual(one(zone,'layer')[1], 'In1.Cu')
+                self.assertEqual(one(one(zone,'keepout'),'copperpour')[1], 'not_allowed')
+                points = many(one(one(zone,'polygon'),'pts'),'xy')
+                for i in (0,1):
+                    bounds = [float(p[i+1]) for p in points]
+                    for pad in ends.values():
+                        self.assertTrue(min(bounds) < pad[i] < max(bounds))
+
+    def test_buck_rejects_reversed_inductor_and_grounded_feedback(self):
+        from check import check_core_supply, read_board
+        parts = read_board('left')
+        angle = one(parts['L3'],'at')
+        angle[3:] = ['180']
+        with self.assertRaisesRegex(ValueError, 'L3 dot'):
+            check_core_supply('left',parts)
+        angle[3:] = ['0']
+        fb = next(p for p in many(parts['U1'],'pad') if p[1]=='65')
+        one(fb,'net')[1] = 'GND'
+        with self.assertRaisesRegex(ValueError, '1V1 connections'):
+            check_core_supply('left',parts)
+
     def test_sensing_and_saw_keepouts(self):
         zones = {one(z,'name')[1]: z for z in many(self.board,'zone')}
         for name,x0,y0,x1,y1 in (('E1 sensing field',176,49.5,218,85.5),
@@ -296,11 +329,19 @@ class EconomicTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'reflow'):
             jlc.factory_parts('left', pcb)
 
+    def test_all_capacitors_are_basic(self):
+        prices = cost.read_prices(cost.PRICES)
+        for name in cost.BOARDS.values():
+            board = load(cost.ROOT/name/(name+'.kicad_pcb'))
+            for ref, (_, code) in jlc.factory_parts(name, board).items():
+                if ref.startswith('C') and ref[1:].isdigit():
+                    self.assertEqual(prices[code]['Library'], 'Basic', f'{name} {ref} {code}')
+
     def test_separate_and_joined_costs(self):
         prices = cost.read_prices(cost.PRICES)
         orders, joints = cost.demand(prices)
-        self.assertEqual([sum(job.values()) for job in orders.values()], [75,123,7])
-        self.assertEqual(joints, 725)
+        self.assertEqual([sum(job.values()) for job in orders.values()], [76,124,7])
+        self.assertEqual(joints, 723)
         separate = cost.estimate(['L','R','T'], orders, joints, prices)
         merged = cost.estimate(['LRT'], orders, joints, prices)
         self.assertEqual(str(separate['feeders']), '76.75')

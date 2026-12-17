@@ -41,7 +41,7 @@ def layout(side):
         usb = 72
         place("J1", usb, 4.3, 180, (0, -2))
         place("U4", usb, 12.1, -90, (3.2, -1))
-        place("C18", usb+3.0, 12.95, -90, (2.15, 0))
+        place("C18", usb+3.0, 12.95, -90, (2.15, -0.35))
         place("R1", usb+0.9, 16.05, -90, (-3.23, -0.75))
         place("R2", usb-0.9, 16.05, -90, (-1.95, 0.75))
         # CC1 and CC2 enter the PD sink at the lower right. Keep the
@@ -61,14 +61,15 @@ def layout(side):
         place("D50", usb+17.5, 14.55, 180, (2.45, -1.9))
         silk("USB PD", usb, 6.1)
 
-    # C28 serves both VREG inputs. Flank the external core LDO with its
-    # input and output capacitors, with their positive pads facing U1.
     x, y = (64.85 if left else 72.85), 24.5
     place("U1", x, y, 0, (-7.15, 4))
-    place("C28", x+3.15, 17.8, 90, (2, 0))
-    place("U18", x+6.9, 15.1, 180, (0.55, 2.7))
-    place("C29", x+3.9, 15.55, 90, (-2, 0, 90))
-    place("C40", x+9.9, 15.55, 90, (0, 2.25))
+    # RP2350B Minimal R4, adjusted for the KiCad QFN courtyard. Keep the
+    # gaps in CIN and COUT centred on pin 63 and L3's dot on the COUT side.
+    place("C28", x+3, y-6.15, 0, (0, 4.65))
+    place("C29", x+3, y-7.09, 0, (0, 4.19))
+    place("L3", x+3, y-8.74, 0, (0.95, -1.65))
+    place("R35", x+5.05, y-8.5, -90, (2.1, 0))
+    place("C40", x+5.05, y-6.56, -90, (2.1, 0))
     # Leave an uninterrupted ring around U1 for its local bypasses.
     for n, dx, dy, angle in (
         (1, -7, -2.2, 180), (9, -7, -0.2, 180), (2, -7, 1.8, 180),
@@ -78,9 +79,9 @@ def layout(side):
         place(f"C{n}", x+dx, y+dy, angle, (2.45 if dx > 0 else -2.45, 0))
     for n, dx, dy, angle in (
         (3, -2.6, 7, -90), (4, -0.9, 7, -90), (10, 0.8, 7, -90),
-        (8, -2.2, -6.45, 180), (12, 0.8, -6.45, 0),
+        (8, -2.7, -6.15, 180), (12, -0.5, -6.15, 180),
     ):
-        place(f"C{n}", x+dx, y+dy, angle, (1 if n == 10 else 0, -4 if dy > 0 else 3.55))
+        place(f"C{n}", x+dx, y+dy, angle, (1 if n == 10 else 0, -4 if dy > 0 else 3.25))
     if left:
         place("R16", x-7, y+6, 180, (-2.95, 0))
     else:

@@ -3,13 +3,12 @@
 #include "hardware/clocks.h"
 #include "hardware/dma.h"
 #include "hardware/pio.h"
-#include "hardware/structs/powman.h"
 #include "tusb.h"
 #include "audio.h"
 #include "pdm.pio.h"
 
 #if !PICO_PIO_USE_GPIO_BASE || PICO_RP2350A
-#error This program requires the INDEX RP2350B board with an external 1.1 V supply.
+#error This program requires the INDEX RP2350B board with GPIO base selection.
 #endif
 
 enum { DATA = 32, CLK = 34, PTT_N = 35, SM = 0, STEER_US = 0 };
@@ -40,14 +39,7 @@ static void mute(void) {
 }
 
 static void configure(void) {
-    // U18 supplies DVDD. Never select low-power VREG mode on this board.
-    hw_set_bits(&powman_hw->vreg_ctrl, POWMAN_PASSWORD_BITS | POWMAN_VREG_CTRL_UNLOCK_BITS);
-    absolute_time_t deadline = make_timeout_time_ms(2);
-    while (powman_hw->vreg & POWMAN_VREG_UPDATE_IN_PROGRESS_BITS) {
-        if (time_reached(deadline))
-            panic("VREG busy");
-    }
-    hw_set_bits(&powman_hw->vreg, POWMAN_PASSWORD_BITS | POWMAN_VREG_HIZ_BITS);
+    // The on-chip buck supplies DVDD through L3. Leave VREG at its 1.1 V reset setting.
     set_sys_clock_khz(128000, true);
 
     // Keep the motor in standby and both flag controls inactive.

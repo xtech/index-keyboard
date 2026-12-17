@@ -1,8 +1,7 @@
 """RP2350B controller sheets. Coordinates are in 50 mil (1.27 mm) units.
 
 References, pin choices and physical packages are shared by the two boards.
-The clock and boot strap follow Raspberry Pi's reference design. Both halves
-use the external core supply circuit from RP2350 data sheet Figure 24.
+The clock, boot strap and internal buck follow Raspberry Pi's reference design.
 """
 
 from schematic import Sheet
@@ -12,6 +11,7 @@ R0603 = "Resistor_SMD:R_0603_1608Metric"
 C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
+BUCK_CAP = "Keyboard:C_0402_RP2350"
 ESD_DATA = "https://www.umw-ic.com/static/pdf/11154cb83b537a74e5feca7846c16027.pdf"
 SOT6 = "Package_TO_SOT_SMD:SOT-23-6"
 TACT = "Button_Switch_SMD:SW_Push_SPST_NO_Alps_SKRK"
@@ -260,14 +260,17 @@ def crystal(s):
 
 def bypass(s):
     panel(s, 114, 145, 231, 216, "05    U1 bypass  /  Logic and core supplies")
-    s.text("C12 serves USB and QSPI. C28 supplies both VREG inputs for reset and brownout detection.", pt(118, 154))
+    s.text("C12 serves USB and QSPI. Place C10 at the DVDD pin opposite the buck converter.", pt(118, 154))
 
     def bank(rail, x, y, caps):
         s.power(rail, pt(x, y - 6))
         s.power("GND", pt(x, y + 6))
         for index, (num, pin) in enumerate(caps):
             xpos = x + index * 13
-            c = capacitor(s, num, xpos, y, "4.7u" if num == 28 else "100n")
+            if num == 10:
+                c = capacitor(s, num, xpos, y, "4.7u", BUCK_CAP)
+            else:
+                c = capacitor(s, num, xpos, y)
             for sign, terminal in ((-1, "1"), (1, "2")):
                 bus = y + sign * 6
                 s.wire(c[terminal], pt(xpos, bus))
@@ -276,7 +279,7 @@ def bypass(s):
             s.text(f"Pin {pin}", pt(xpos + 2, y + 10), size=1.05)
 
     bank(logic_rail(s), 122, 171, list(enumerate((5, 15, 24, 29, 41, 50, 60, 76), 1)))
-    bank(logic_rail(s), 122, 196, [(12, "68/69"), (27, 59), (28, "61/64")])
+    bank(logic_rail(s), 122, 196, [(12, "68/69"), (27, 59)])
     bank("+1V1", 187, 196, [(9, 10), (10, 32), (11, 51)])
 
 
@@ -670,6 +673,45 @@ def draw_voice(s):
     s.text("On release, discard queued capture and clear the filters. Send silent PCM frames. A constant low PDM stream is not digital silence.", pt(18, 184))
 
 
+def core_buck(s, chip):
+    """RP2350 §6.3.8, Figure 25. Pin 1 of L3 is the marked output end."""
+    for pin, x in (("68", 145), ("59", 147), ("69", 151), ("5", 153), ("64", 157)):
+        s.wire(chip[pin], pt(x, 34))
+    s.wire(pt(145, 34), pt(157, 34))
+    s.power(logic_rail(s), pt(153, 34))
+    s.wire(chip["61"], pt(141, 32))
+    s.label("VREG_AVDD", pt(141, 32), angle=180)
+
+    coil = s.part("Device:L_Polarized", "L3", "3.3uH", "Keyboard:L_Abracon_AOTA-B201610S3R3-101-T",
+                  *pt(173, 24), angle=270, ref_at=pt(173, 21), value_at=pt(177.5, 21),
+                  datasheet="https://abracon.com/datasheets/AOTA-B201610S3R3-101-T.pdf",
+                  description="Abracon AOTA-B201610S3R3-101-T, dot on DVDD")
+    s.wire(chip["63"], pt(159, 24), coil["2"])
+    s.label("VREG_LX", pt(160, 24))
+    s.wire(coil["1"], pt(179, 24), pt(184, 24))
+    s.wire(chip["65"], pt(161, 32), pt(165, 32), pt(179, 32), pt(179, 24))
+    s.wire(chip["10"], pt(165, 32))
+    s.power("PWR_FLAG", pt(179, 24))
+    s.power("+1V1", pt(184, 24))
+    for num, x in ((29, 184), (28, 196)):
+        c = capacitor(s, num, x, 30, "4.7u", BUCK_CAP)
+        s.wire(c["1"], pt(x, 24))
+        s.power("GND", c["2"])
+    s.power(logic_rail(s), pt(196, 24))
+
+    # Filter only the analogue supply. VIN takes the full switching current.
+    r = resistor(s, 35, 213, 24, "33", footprint="Resistor_SMD:R_0402_1005Metric")
+    c = capacitor(s, 40, 221, 30, "4.7u", BUCK_CAP)
+    s.wire(r["1"], pt(206, 24))
+    s.power(logic_rail(s), pt(206, 24))
+    s.wire(r["2"], pt(221, 24), pt(236, 24))
+    s.wire(c["1"], pt(221, 24))
+    s.power("GND", c["2"])
+    s.power("PWR_FLAG", pt(221, 24))
+    s.label("VREG_AVDD", pt(236, 24), angle=180)
+    s.text("L3 dot faces +1V1. Sense at C29.", pt(210, 36.5), bold=True)
+
+
 def controller(s, side, control_ports):
     panel(s, 114, 15, 245, 141, "04    Controller  /  Key scanning and service")
     chip = s.part("MCU_RaspberryPi:RP2350B", "U1", "RP2350B", RP2350B, *pt(155, 82),
@@ -678,34 +720,7 @@ def controller(s, side, control_ports):
     s.wire(chip["62"], pt(153, 131), pt(155, 131), chip["81"])
     s.power("GND", pt(155, 131))
 
-    # RP2350 §6.3.7. The reset circuits still need VREG_AVDD and VREG_VIN.
-    for pin, x in (("61", 141), ("68", 145), ("59", 147), ("69", 151), ("5", 153), ("64", 157)):
-        s.wire(chip[pin], pt(x, 34))
-    s.wire(pt(141, 34), pt(157, 34))
-    s.power(logic_rail(s), pt(153, 34))
-    s.nc(chip["63"])
-    s.wire(chip["65"], pt(161, 26), pt(168, 26))
-    s.power("GND", pt(168, 26))
-    s.wire(chip["10"], pt(165, 34))
-    s.power("+1V1", pt(165, 34))
-
-    # The TLV74311 uses the same fixed 1.1 V DBV pinout as the stock TLV73311.
-    core = s.part("Regulator_Linear:TLV73311PDBV", "U18", "TLV74311PDBVR",
-                  "Package_TO_SOT_SMD:SOT-23-5", *pt(188, 29),
-                  ref_at=pt(188, 20), value_at=pt(188, 22),
-                  description="TI 300 mA fixed 1.1 V LDO, SOT-23-5",
-                  datasheet="https://www.ti.com/lit/ds/symlink/tlv743p.pdf")
-    s.wire(core["3"], pt(180, 29), pt(180, 27))
-    for num, x, pin, rail in ((40, 175, "1", logic_rail(s)), (29, 201, "5", "+1V1")):
-        c = capacitor(s, num, x, 32, "4.7u")
-        s.wire(core[pin], pt(x, 27), c["1"])
-        s.power(rail, pt(x, 27))
-        s.wire(c["2"], core["2"])
-    s.power("GND", core["2"])
-    s.text("External 1.1 V core supply", pt(212, 22), bold=True)
-    s.text("Unlock VREG, then set VREG.HIZ.", pt(212, 26))
-    s.text("Never put the internal regulator", pt(212, 30))
-    s.text("into low-power mode.", pt(212, 33))
+    core_buck(s, chip)
 
     reset = s.part("Switch:SW_Push", "SW50", "RESET", TACT, *pt(127, 56),
                    ref_at=pt(127, 51), value_at=pt(127, 53))

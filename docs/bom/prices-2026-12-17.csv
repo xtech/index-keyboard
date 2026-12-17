@@ -22,6 +22,7 @@ C23162,0603WAF4701T5E,Basic,Economic and Standard,0.0016,20,10
 C23253,0603WAF8200T5E,Basic,Economic and Standard,0.0016,20,10
 C23654,SN74LVC1G125DBVR,Extended,Economic and Standard,0.0778,5,4
 C23733,CL05A475MP5NRNC,Basic,Economic and Standard,0.0063,20,10
+C25105,0402WGF330JTCE,Basic,Economic and Standard,0.0009,20,15
 C25190,0603WAF270JT5E,Extended,Economic and Standard,0.0017,20,10
 C25803,0603WAF1003T5E,Basic,Economic and Standard,0.002,20,10
 C25804,0603WAF1002T5E,Basic,Economic and Standard,0.0017,20,10
@@ -36,7 +37,6 @@ C189896,SM05B-GHS-TB(LF)(SN),Extended,Economic and Standard,0.2353,5,2
 C202388,SKRKAHE020,Extended,Economic and Standard,0.1048,5,2
 C364093,SLP0810R-102MTT,Extended,Economic and Standard,0.1079,2,1
 C377773,CL21A225KBQNNNE,Basic,Economic and Standard,0.0274,20,8
-C485147,TLV74311PDBVR,Extended,Economic and Standard,0.0763,5,4
 C492409,PZ254V-11-10P,Extended,Economic and Standard,0.0605,2,0
 C512395,EVQP2P02W,Extended,Economic and Standard,0.435,5,0
 C637766,MTCH6102-I/MV,Extended,Economic and Standard,2.2075,0,0
@@ -54,6 +54,7 @@ C20625731,ABM8-272-T3,Extended,Economic and Standard,0.3944,5,0
 C22439000,PY25Q32HB-SUH-IR,Extended,Economic and Standard,0.5686,0,0
 C23380830,AP2112K-3.3TRG1,Extended,Economic and Standard,0.1108,5,2
 C41430893,CPG151101S11-16,Extended,Economic and Standard,0.0447,2,2
+C42411119,AOTA-B201610S3R3-101-T,Extended,Economic and Standard,0.3925,5,1
 C42415655,RP2350B,Extended,Economic and Standard,1.274,0,0
 C46971099,PZ254V-21-05-A60-1500,Extended,Economic and Standard,0.0597,2,0
 C48227730,MSM261DGT003,Extended,Economic and Standard,0.8912,0,0

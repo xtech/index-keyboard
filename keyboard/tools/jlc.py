@@ -119,6 +119,11 @@ def prepare(path, directory):
             raise ValueError(f"{ref}: invalid placement")
 
         at = one(fp, "at")
+        if code == "C42411119":
+            # The supplier's dot is opposite the local footprint's pad 1.
+            angle = float(at[3]) if len(at) > 3 else 0
+            if abs(math.remainder(float(row["Rotation"]) - angle - 180, 360)) > .001:
+                raise ValueError(f"{ref}: check the buck inductor dot faces +1V1")
         # None of the touchpad's R, C or UQFN packages have a rotation
         # correction. This catches accidental double inversion of bottom CPLs.
         if board == "joined" and ref.startswith("T"):

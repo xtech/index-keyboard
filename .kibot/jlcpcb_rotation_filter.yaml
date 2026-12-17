@@ -6,6 +6,9 @@ filters:
     negative_bottom: false
     # UMA's JLC rotation rules for the packages used on INDEX.
     rotations:
+      # C42411119 has its dot at upper right in the supplier library.
+      # The RP2350 reference placement marks the lower left (+1V1).
+      - ['^L_Abracon_AOTA-B201610S3R3-101-T$', 180]
       - ['^Crystal_SMD_3225', 180]
       - ['^SOT-23', 180]
       - ['^(QFN|VQFN|SOIC|TSSOP)-', 270]

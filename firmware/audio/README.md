@@ -1,6 +1,6 @@
 # INDEX right microphone bench example
 
-This standalone image presents one 16 kHz, signed 16-bit mono USB Audio Class 2 microphone. It targets the **INDEX right RP2350B board with an external 1.1 V core regulator**. It does not scan keys, implement HID, negotiate PD, communicate over the split cable or operate the display, dial or flags. The example uses development USB IDs `cafe:235b` and the product string `INDEX PTT mic - DEV ONLY`. Obtain assigned IDs before distribution.
+This standalone image presents one 16 kHz, signed 16-bit mono USB Audio Class 2 microphone. It targets the **INDEX right RP2350B board with the on-chip 1.1 V buck converter**. It does not scan keys, implement HID, negotiate PD, communicate over the split cable or operate the display, dial or flags. The example uses development USB IDs `cafe:235b` and the product string `INDEX PTT mic - DEV ONLY`. Obtain assigned IDs before distribution.
 
 ## Build and test
 
@@ -30,7 +30,9 @@ cmake -S firmware/audio -B build/audio/fw -G Ninja \
 cmake --build build/audio/fw
 ```
 
-This produces `build/audio/fw/index_audio.elf` plus BIN and HEX files. It does not access a board. The board definition selects the 80-pin RP2350B, 4 MiB flash and slow generic SPI reads. The image unlocks the internal regulator and sets `VREG.HIZ = 1` for external DVDD per [RP2350 §6.3.7](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=409). Never run this on a board powered by its internal core regulator. Keep the left half disconnected for the initial right-board test. Verify rail stability and current before USB operation. The USB descriptor requests 250 mA. Measure actual startup and suspend current separately.
+This produces `build/audio/fw/index_audio.elf` plus BIN and HEX files. It does not access a board. The board definition selects the 80-pin RP2350B, 4 MiB flash and slow generic SPI reads. The image leaves the [core regulator](../../docs/hardware.md#core-supply-and-boot) at its 1.1 V reset setting. **Do not flash older builds that set `VREG.HIZ`.** They would disable the buck supplying DVDD.
+
+Keep the left half disconnected for the initial right-board test. Verify rail stability and current before USB operation. The USB descriptor requests 250 mA. Measure actual startup and suspend current separately.
 
 ## Signal path
 

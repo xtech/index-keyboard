@@ -1,6 +1,6 @@
 JLC,MPN,left,right,touchpad,Qty,URL
 C1523,0402B102K500NT,1,0,0,1,https://jlcpcb.com/partdetail/C1523
-C1525,CL05B104KO5NNNC,18,24,1,43,https://jlcpcb.com/partdetail/C1525
+C1525,CL05B104KO5NNNC,17,23,1,41,https://jlcpcb.com/partdetail/C1525
 C1548,0402CG150J500NT,2,2,0,4,https://jlcpcb.com/partdetail/C1548
 C1588,CL10B102KB8NNNC,0,1,0,1,https://jlcpcb.com/partdetail/C1588
 C1622,CL10B473KB8NNNC,0,1,0,1,https://jlcpcb.com/partdetail/C1622
@@ -21,7 +21,8 @@ C23138,0603WAF3300T5E,1,0,0,1,https://jlcpcb.com/partdetail/C23138
 C23162,0603WAF4701T5E,0,4,1,5,https://jlcpcb.com/partdetail/C23162
 C23253,0603WAF8200T5E,0,1,0,1,https://jlcpcb.com/partdetail/C23253
 C23654,SN74LVC1G125DBVR,0,2,0,2,https://jlcpcb.com/partdetail/C23654
-C23733,CL05A475MP5NRNC,3,3,0,6,https://jlcpcb.com/partdetail/C23733
+C23733,CL05A475MP5NRNC,4,4,0,8,https://jlcpcb.com/partdetail/C23733
+C25105,0402WGF330JTCE,1,1,0,2,https://jlcpcb.com/partdetail/C25105
 C25190,0603WAF270JT5E,0,3,0,3,https://jlcpcb.com/partdetail/C25190
 C25803,0603WAF1003T5E,0,2,0,2,https://jlcpcb.com/partdetail/C25803
 C25804,0603WAF1002T5E,3,12,0,15,https://jlcpcb.com/partdetail/C25804
@@ -36,7 +37,6 @@ C189896,SM05B-GHS-TB(LF)(SN),1,1,0,2,https://jlcpcb.com/partdetail/C189896
 C202388,SKRKAHE020,2,2,0,4,https://jlcpcb.com/partdetail/C202388
 C364093,SLP0810R-102MTT,2,2,0,4,https://jlcpcb.com/partdetail/C364093
 C377773,CL21A225KBQNNNE,2,3,0,5,https://jlcpcb.com/partdetail/C377773
-C485147,TLV74311PDBVR,1,1,0,2,https://jlcpcb.com/partdetail/C485147
 C492409,PZ254V-11-10P,1,0,0,1,https://jlcpcb.com/partdetail/C492409
 C512395,EVQP2P02W,0,3,0,3,https://jlcpcb.com/partdetail/C512395
 C637766,MTCH6102-I/MV,0,0,1,1,https://jlcpcb.com/partdetail/C637766
@@ -54,6 +54,7 @@ C20625731,ABM8-272-T3,1,1,0,2,https://jlcpcb.com/partdetail/C20625731
 C22439000,PY25Q32HB-SUH-IR,1,1,0,2,https://jlcpcb.com/partdetail/C22439000
 C23380830,AP2112K-3.3TRG1,0,1,0,1,https://jlcpcb.com/partdetail/C23380830
 C41430893,CPG151101S11-16,29,30,0,59,https://jlcpcb.com/partdetail/C41430893
+C42411119,AOTA-B201610S3R3-101-T,1,1,0,2,https://jlcpcb.com/partdetail/C42411119
 C42415655,RP2350B,1,1,0,2,https://jlcpcb.com/partdetail/C42415655
 C46971099,PZ254V-21-05-A60-1500,0,1,0,1,https://jlcpcb.com/partdetail/C46971099
 C48227730,MSM261DGT003,0,2,0,2,https://jlcpcb.com/partdetail/C48227730

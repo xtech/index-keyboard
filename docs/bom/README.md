@@ -1,23 +1,25 @@
 # INDEX parts and sourcing
 
-[One-keyboard cost and panel comparison](cost.md) · [Hand assembly](hand.csv) · [Loose shopping list](loose-2026-12-17.csv) · [Combined BOM](combined.csv) · [Left](left.csv) · [Right](right.csv) · [Trackpad](touchpad.csv) · [Part selections](../../keyboard/parts.csv)
+[One-keyboard cost and panel comparison](cost.md) · [Extended parts review](extended.md) · [Hand assembly](hand.csv) · [Loose shopping list](loose-2026-12-17.csv) · [Combined BOM](combined.csv) · [Left](left.csv) · [Right](right.csv) · [Trackpad](touchpad.csv) · [Part selections](../../keyboard/parts.csv)
 
-**Review only.** All three boards are unrouted. The [joined PCB](../../keyboard/joined/README.md) combines both halves and the flipped trackpad on four layers. The [cost estimate](cost.md) is about $223 if JLCPCB accepts the outline as one Economic job, or $311 for three separate jobs. Both include five bare copies per job, two assembled copies and one hand kit. Shipping, tax and other hardware are extra.
+**Review only.** All three boards are unrouted. The [joined PCB](../../keyboard/joined/README.md) combines both halves and the flipped trackpad on four layers. The [cost estimate](cost.md) is about $224 if JLCPCB accepts the outline as one Economic job, or $314 for three separate jobs. Both include five bare copies per job, two assembled copies and one hand kit. Shipping, tax and other hardware are extra.
 
 | Board | Standalone reflow side | Basic placements | Extended placements | Hand-fitted | Installed |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Left | Top | 66 | 9 | 39 | 114 |
-| Right | Top | 102 | 21 | 42 | 165 |
+| Left | Top | 67 | 9 | 39 | 115 |
+| Right | Top | 103 | 21 | 42 | 166 |
 | Trackpad | Bottom | 6 | 1 | 0 | 7 |
-| **One keyboard** | | **174** | **31** | **81** | **286** |
+| **One keyboard** | | **176** | **31** | **81** | **288** |
 
-The 59 distinct part numbers include 48 factory codes and 11 hand codes. The purchasing lists include both groups. Each board CSV gives the references, values and footprints. `JLC` identifies the assembly listing and `MPN` identifies the manufacturer part number.
+The 60 distinct part numbers include 49 factory codes and 11 hand codes. All 73 capacitors use Basic parts. The [Extended parts review](extended.md) explains the 20 factory codes and 11 hand codes. Each board CSV gives the references, values and footprints. `JLC` identifies the assembly listing and `MPN` identifies the manufacturer part number.
 
 ## Factory assembly
 
 **If the calculator flags unsupported PCB specs**, check **Surface Finish** first. Choose **LeadFree HASL** explicitly if the form defaults to OSP. Then click **Economic PCBA**. Changing the finish can leave Standard selected. Confirm the price breakdown says Economic. The [supported combinations](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) include lead-free HASL for this board. The Gerber ZIP does not select the finish.
 
-**Joined order.** Extract `JLCPCB.zip` once. The inner `joined-JLCPCB.zip` covers the **320 × 194.5 mm** board. Choose **Top only** for all 205 placements, including the seven on the flipped touchpad. Use the joined BOM and CPL. Select white silkscreen on green. Follow the [cut guide](../../keyboard/joined/README.md#cut-location). Declare the three circuits and confirm single-board eligibility. The 320 mm width exceeds the 250 mm panel limit. The right rail instructions in steps 4 and 5 apply only to separate boards.
+**Joined order.** Extract `JLCPCB.zip` once. The inner `joined-JLCPCB.zip` covers the **320 × 194.5 mm** board. Choose **Top only** for all 207 placements, including the seven on the flipped touchpad. Use the joined BOM and CPL. Select white silkscreen on green. Follow the [cut guide](../../keyboard/joined/README.md#cut-location). Declare the three circuits and confirm single-board eligibility. The 320 mm width exceeds the 250 mm panel limit. The right rail instructions in steps 4 and 5 apply only to separate boards.
+
+**Check L3 orientation.** Fit [Abracon C42411119](https://jlcpcb.com/partdetail/C42411119) on each half. The white dot must match the silkscreen on the +1V1 end. In the top view it sits at the lower left on each standalone board. On the joined board it sits at the lower left of LL3 and upper left of RL3. KiBot already applies the 180° correction for the supplier footprint. Verify both dots in the assembly preview before ordering.
 
 **Separate orders.** Use the `left`, `right` and `touchpad` folders in `kibot-outputs` if separate orders are needed. The right Gerber measures **188 × 181 mm** including its removable rear rail. A quote showing **188 × 191 mm** is consistent with the [two 5 mm tooling rails added by Standard PCBA](https://jlcpcb.com/help/article/common-pcba-after-sales-issues-and-faq). Check the assembly selection before changing dimensions. Keep the original outline.
 

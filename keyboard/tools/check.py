@@ -212,30 +212,49 @@ def check_left_supply(b):
 
 
 def check_core_supply(side, b):
-    """RP2350 Figure 24, external DVDD with both regulator inputs powered."""
+    """Check the internal buck against RP2350 Figures 25 and 26."""
     logic = '+3V22' if side=='left' else '+3V3'
-    chip, reg = b['U1'], b['U18']
-    require(reg[1]=='Package_TO_SOT_SMD:SOT-23-5'
-            and any(p[1:3]==['Value','TLV74311PDBVR'] for p in many(reg,'property')),
-            side+' U18 fixed 1.1 V regulator')
-    require(net(reg,1)==net(reg,3)==logic and net(reg,2)=='GND' and net(reg,5)=='+1V1',
-            side+' U18 supply, enable and output')
-    require(net(reg,4).startswith('unconnected-') and net(chip,63).startswith('unconnected-'),
-            side+' U18 NC and U1 VREG_LX must stay open')
-    require(net(chip,62)==net(chip,65)==net(chip,81)=='GND', side+' U1 PGND, FB and exposed pad')
-    for pin in (5,15,24,29,41,50,59,60,61,64,68,69,76):
+    chip, coil = b['U1'], b['L3']
+    require('U18' not in b and net(chip,62)==net(chip,81)=='GND', side+' buck and PGND')
+    for pin in (5,15,24,29,41,50,59,60,64,68,69,76):
         require(net(chip,pin)==logic, f'{side} U1.{pin} supply')
-    for ref,target,pin,value,rail in (
-            ('C28',chip,61,'4.7u',logic), ('C28',chip,64,'4.7u',logic),
-            ('C40',reg,1,'4.7u',logic), ('C29',reg,5,'4.7u','+1V1'),
-            ('C9',chip,10,'100n','+1V1'), ('C10',chip,32,'100n','+1V1'),
-            ('C11',chip,51,'100n','+1V1')):
+    for rail,expected in (
+            ('/VREG_LX', 'U1.63 L3.2'),
+            ('/VREG_AVDD', 'U1.61 R35.2 C40.1'),
+            ('+1V1', 'U1.10 U1.32 U1.51 U1.65 L3.1 C29.1 C9.1 C10.1 C11.1')):
+        pins = {f'{ref}.{p[1]}' for ref,fp in b.items() for p in many(fp,'pad')
+                if one(p,'net',['',''])[-1]==rail}
+        require(pins==set(expected.split()), f'{side} {rail} connections: {sorted(pins)}')
+    require(net(b['R35'],1)==logic and
+            any(p[1:3]==['Value','33'] for p in many(b['R35'],'property')),
+            side+' VREG_AVDD needs a 33 ohm filter')
+    require(any(p[1:3]==['JLC','C42411119'] for p in many(coil,'property'))
+            and any(one(dot,'layer')[1]=='F.SilkS' and float(one(dot,'center')[1])<0
+                    for dot in many(coil,'fp_circle')), side+' L3 Abracon part and dot on pad 1')
+    for ref,pin,value,rail in (
+            ('C28',64,'4.7u',logic), ('C29',65,'4.7u','+1V1'), ('C40',61,'4.7u','/VREG_AVDD'),
+            ('C9',10,'100n','+1V1'), ('C10',32,'4.7u','+1V1'), ('C11',51,'100n','+1V1')):
         cap = b[ref]
-        require(net(cap,1)==net(target,pin)==rail and net(cap,2)=='GND'
+        require(net(cap,1)==net(chip,pin)==rail and net(cap,2)=='GND'
                 and any(p[1:3]==['Value',value] for p in many(cap,'property')),
                 f'{side} {ref} bypass on {rail}')
-        require(math.dist(pads(cap)['1'],pads(target)[str(pin)])<2.5,
+        require(math.dist(pads(cap)['1'],pads(chip)[str(pin)])<2.5,
                 f'{side} {ref} bypass placement')
+    lx, pin_y = pads(chip)['63']
+    require(pads(coil)['1'][0] < lx < pads(coil)['2'][0] and
+            math.dist(pads(coil)['1'],pads(b['C29'])['1']) < 1.8,
+            side+' L3 dot must face C29 output')
+    require(pose(coil)[1] < pose(b['C29'])[1] < pose(b['C28'])[1] < pin_y,
+            side+' expected L3, COUT, CIN, U1 in order')
+    require(math.dist(pads(b['R35'])['2'],pads(b['C40'])['1'])<1.1,
+            side+' AVDD filter placement')
+    for ref in ('C28','C29'):
+        # Reserve a 0.20 mm trace and 0.20 mm clearance on each side.
+        cap = b[ref]
+        for pad in many(cap,'pad'):
+            x = pads(cap)[pad[1]][0]
+            margin = (x-lx) * (-1 if pad[1]=='1' else 1) - float(one(pad,'size')[1])/2
+            require(margin >= .30, f'{side} {ref} blocks the LX path')
 
 
 def check_efuse(b):
