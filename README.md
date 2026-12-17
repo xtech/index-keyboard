@@ -36,7 +36,7 @@ Open the `.kicad_pro` files in KiCad 10 to load the project libraries. The PDFs 
 
 See the [hardware guide](docs/hardware.md) for the GPIO map, power limits, connector pinouts and bench checks. The [combined bill of materials](docs/bom/combined.csv) covers all three boards. The [sourcing guide](docs/bom/README.md) lists separate purchases and explains how to check live stock.
 
-The [joined PCB](keyboard/joined/README.md) combines both halves and the flipped touchpad on a **320 × 194.5 mm four-layer board**. All 205 factory placements face up. White silkscreen marks on both faces guide one straight cut. [CI](CONTRIBUTING.md#kicad-ci) exports one JLCPCB review bundle. See the [one-keyboard cost comparison](docs/bom/cost.md) for JLCPCB Economic assembly and hand finishing.
+The [joined PCB](keyboard/joined/README.md) combines both halves and the flipped touchpad on a **320 × 194.5 mm four-layer board**. All 207 factory placements face up. White silkscreen marks on both faces guide one straight cut. [CI](CONTRIBUTING.md#kicad-ci) exports one JLCPCB review bundle. See the [one-keyboard cost comparison](docs/bom/cost.md) for JLCPCB Economic assembly and hand finishing.
 
 ## Run the offline checks
 

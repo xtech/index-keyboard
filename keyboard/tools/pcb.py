@@ -197,9 +197,23 @@ def footprint(component, pads, pose, label, side):
 
 
 def placement_zones(side):
-    """Keep copper pours out of the sensing field while permitting RX bridges."""
+    """Reserve the buck switch node and keep pours out of the touch field."""
     if side != "touchpad":
-        return []
+        from pcb_layout import layout
+        # RP2350 Figure 27. Remove inner-plane copper directly under L3
+        # and LX. Leave room on either side for the future return vias.
+        positions, _, _ = layout(side)
+        x, y = positions["L3"][:2]
+        pin = positions["U1"][1] - 4.5
+        outline = [(x-1.2, y-1), (x+1.2, y-1), (x+1.2, y+1), (x+.35, y+1.85),
+                   (x+.35, pin), (x-.85, pin), (x-.85, y+1), (x-1.2, y+1)]
+        points = ' '.join(f'(xy {px:.3f} {py:.3f})' for px,py in outline)
+        return [parse(f'''(zone (net "") (layer "In1.Cu")
+            {dump(uid(side+"/buck"))} (name "{side} VREG_LX")
+            (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.1)
+            (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)
+                     (copperpour not_allowed) (footprints allowed))
+            (polygon (pts {points})))''')]
     from geometry import ORIGIN, TOUCH_XY, TOUCH_SIZE
     x, y = (a+b for a,b in zip(ORIGIN, TOUCH_XY))
     w, h = TOUCH_SIZE

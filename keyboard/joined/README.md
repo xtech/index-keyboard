@@ -4,7 +4,9 @@
 
 [![KiCad top view with a vertical white cut guide. The touchpad fits above the rotated right board.](top.png)](top.png)
 
-The **320 × 194.5 mm** four-layer board has one outside perimeter and one internal cutout. In the top view the right half sits on the left, rotated 90° clockwise. The touchpad flips over into the space above it. A 2 mm open gap separates the two. Both attach along the flat portions of the upright left half. A routed cutout preserves the 3 mm recess beside the wider Shift key. All **205 factory placements** now face up. The touch electrodes face down until the pad is separated and turned over.
+The **320 × 194.5 mm** four-layer board has one outside perimeter and one internal cutout. In the top view the right half sits on the left, rotated 90° clockwise. The touchpad flips over into the space above it. A 2 mm open gap separates the two. Both attach along the flat portions of the upright left half. A routed cutout preserves the 3 mm recess beside the wider Shift key. All **207 factory placements** now face up. The touch electrodes face down until the pad is separated and turned over.
+
+Check the [buck inductors](../../docs/hardware.md#core-supply-and-boot) in the top assembly preview. The white dot must face +1V1. Match the silkscreen at the lower left of LL3 and the upper left of RL3.
 
 ## Cut location
 
