@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: kibot-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kibot:
+    name: KiCad build
+    runs-on: ubuntu-latest
+    container:
+      # KiCad 10.0.5 and KiBot 1.9.1
+      image: ghcr.io/inti-cmnb/kicad10_auto_full@sha256:96e75f885b15617c6b38aef11db7856a93f4367cab7a0b6c2b30465557619330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install KiCad 3D models
+        run: |
+          # Pin the library alongside the image and verify it before extraction.
+          repository=https://ppa.launchpadcontent.net/kicad/kicad-10.0-releases/ubuntu/pool/main/k/kicad-library-packages3d
+          package=kicad-packages3d_10.0.4~ubuntu25.10.1_all.deb
+          sha256=1441d611bce045d814d45f9f2d0339ead42f48635e2f162e92aa1e030ded1952
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --silent --show-error "$repository/$package" -o "$package"
+          echo "$sha256  $package" | sha256sum --check
+          dpkg-deb --extract "$package" /
+          test -d /usr/share/kicad/3dmodels
+
+      - name: Check and build every board
+        run: python3 .github/scripts/kicad.py build
+
+      - name: Upload design rule reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: kibot-drc
+          path: build/kibot-outputs/*/*-drc.html
+          if-no-files-found: error
+
+      - name: Upload all board outputs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: kibot-outputs
+          path: build/kibot-outputs/
+          if-no-files-found: error
+
+      - name: Upload JLCPCB Gerbers, BOMs and CPLs for all boards
+        uses: actions/upload-artifact@v7
+        with:
+          name: JLCPCB
+          path: |
+            build/kibot-outputs/*/*-JLCPCB.zip
+            build/kibot-outputs/*/*_bom_jlc.csv
+            build/kibot-outputs/*/*_cpl_jlc.csv
+          if-no-files-found: error
+
+  diff:
+    name: KiCad diff
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Compare the proposed merge with its base parent.
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The composite action uploads fixed artifact names. Run its renderer
+      # per project, then upload one viewer and one ZIP for the PR.
+      - uses: actions/checkout@v4
+        with:
+          repository: xtech/kicad-diff-action
+          ref: 6daa611a270f3554df34f4d6d39564bf60457599
+          path: .kicad-diff-action
+          persist-credentials: false
+
+      - name: Render every board
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/scripts/kicad.py diff .kicad-diff-action "$BASE_SHA"
+
+      - name: Upload standalone viewer
+        id: preview
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/pcb-diff.html
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload plots and BOM changes
+        id: diffs
+        uses: actions/upload-artifact@v7
+        with:
+          name: kibot-diffs
+          path: build/kibot-diffs/
+          if-no-files-found: error
+
+      - name: Link to the visual diff
+        env:
+          PREVIEW: ${{ steps.preview.outputs.artifact-url }}
+          DIFFS: ${{ steps.diffs.outputs.artifact-url }}
+        run: |
+          printf '[View PCB and schematic diffs](%s)\n\n[Download all diff files (ZIP)](%s)\n' \
+            "$PREVIEW" "$DIFFS" >> "$GITHUB_STEP_SUMMARY"
