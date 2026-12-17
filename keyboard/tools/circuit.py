@@ -439,33 +439,39 @@ def power_delivery(s):
     fuse = s.part("Power_Management:TPS2596xx", "U17", "TPS259631",
                   "Package_SO:TI_SO-PowerPAD-8", *pt(111, 94),
                   ref_at=pt(111, 81), value_at=pt(111, 83))
-    s.wire(fuse["4"], pt(54, 88), pt(30, 88))
-    s.power("VBUS", pt(30, 88))
+    s.wire(fuse["4"], pt(74, 88), pt(74, 81), pt(30, 81))
+    s.power("VBUS", pt(30, 81))
     s.power("GND", fuse["1"])
     s.nc(fuse["6"])
     stub(s, fuse["5"], "LINK_5V", 48, s.hlabel)
     local = capacitor(s, 25, 30, 98, "100n / 50V", C0603)
-    s.wire(local["1"], pt(30, 88))
+    s.wire(local["1"], pt(30, 81))
     s.power("GND", local["2"])
     # U17 comparators trip at 1.2 V nominal. Keep the two sense nodes at
-    # opposite ends of R19, which sets the width of the accepted window.
-    for ref, y, value in ((18, 94, "32.4k"), (19, 103, "4.12k"), (20, 112, "10k")):
-        r = resistor(s, ref, 54, y, value, vertical=True)
-        if ref == 18:
-            s.wire(r["1"], pt(54, 88))
-            s.wire(r["2"], pt(54, 99), pt(74, 99), pt(74, 92), fuse["3"])
-        elif ref == 19:
-            s.wire(r["1"], pt(54, 99))
-            s.wire(r["2"], pt(54, 108), pt(81, 108), pt(81, 96), fuse["8"])
-        else:
-            s.wire(r["1"], pt(54, 108))
-            s.power("GND", r["2"])
+    # opposite ends of R19 + R33, which sets the width of the accepted window.
+    # Series pairs preserve the 32.4 kΩ and 4.12 kΩ legs with Basic parts.
+    top = resistor(s, 18, 54, 85, "30k", vertical=True)
+    upper = resistor(s, 22, 54, 92, "2.4k", vertical=True)
+    middle = resistor(s, 19, 54, 100, "3.3k", vertical=True)
+    lower = resistor(s, 33, 54, 107, "820", vertical=True)
+    bottom = resistor(s, 20, 54, 115, "10k", vertical=True)
+    s.wire(pt(54, 81), top["1"])
+    s.wire(top["2"], upper["1"])
+    s.wire(upper["2"], pt(54, 96), middle["1"])
+    s.wire(pt(54, 96), pt(74, 96), pt(74, 92), fuse["3"])
+    s.wire(middle["2"], lower["1"])
+    s.wire(lower["2"], pt(54, 111), bottom["1"])
+    s.wire(pt(54, 111), pt(81, 111), pt(81, 96), fuse["8"])
+    s.power("GND", bottom["2"])
     ramp = capacitor(s, 26, 94, 110, "47n", C0603)
     s.wire(fuse["2"], pt(94, 100), ramp["1"])
     s.power("GND", ramp["2"])
-    limit = resistor(s, 21, 134, 108, "909", vertical=True)
-    s.wire(fuse["7"], pt(134, 100), limit["1"])
-    s.power("GND", limit["2"])
+    # 1 kΩ in parallel with 10 kΩ gives 909.09 Ω at ILIM.
+    s.wire(fuse["7"], pt(144, 100))
+    for ref, x, value in ((21, 134, "1k"), (34, 144, "10k")):
+        limit = resistor(s, ref, x, 108, value, vertical=True)
+        s.wire(pt(x, 100), limit["1"])
+        s.power("GND", limit["2"])
     s.text("Use 1% resistors.", pt(152, 100), bold=True)
     s.text("Typical turn-on at 3.95 V", pt(152, 105))
     s.text("Typical cut-off at 5.58 V", pt(152, 110))
@@ -618,15 +624,15 @@ def draw_voice(s):
 
     for i, y in enumerate((68, 130)):
         lane = "AB"[i]
-        mic = s.part("Microphone:MP34DT05-A", f"MIC{i+1}", "MP34DT05TR-A",
-                     "Keyboard:MP34DT05-A", *pt(179, y),
+        mic = s.part("Microphone:MSM261DGT003", f"MIC{i+1}", "MSM261DGT003",
+                     "Keyboard:MSM261DGT003", *pt(179, y),
                      ref_at=pt(182, y-11, "left"), value_at=pt(182, y-9, "left"))
-        s.wire(pt(139, y-2), mic["3"])
-        s.wire(mic["2"], pt(162, y+2), pt(162, y+8), mic["5"])
+        s.wire(pt(139, y-2), mic["4"])
+        s.wire(mic["6"], pt(162, y+2), pt(162, y+8), mic["2"], mic["5"])
         s.power("GND", mic["5"])
         s.wire(mic["1"], pt(179, y-18), pt(150, y-18))
         s.power("+3V3", pt(179, y-18))
-        for n,x,value,fp in ((60+2*i, 161, "100n", C0402), (61+2*i, 150, "1u", C0603)):
+        for n,x,value,fp in ((60+2*i, 161, "100n", C0402), (61+2*i, 150, "10u", C0805)):
             c = capacitor(s, n, x, y-13, value, fp)
             s.wire(c["1"], pt(x, y-18))
             s.power("GND", c["2"])
@@ -638,7 +644,7 @@ def draw_voice(s):
         # DOUT is high impedance on the other half-cycle. Schmitt inputs
         # keep the slow decay through R64/R65 away from the /OE buffers.
         receiver = schmitt("U22", 1+i, 214, y)
-        s.wire(mic["4"], receiver["3" if i else "1"])
+        s.wire(mic["3"], receiver["3" if i else "1"])
         s.wire(receiver["4" if i else "6"], gate["2"])
         s.label("RAW_"+lane, pt(190, y))
         if i:

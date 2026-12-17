@@ -4,19 +4,6 @@ filters:
     extend: false
     invert_bottom: true
     negative_bottom: false
-    rotations_and_offsets:
-      # KiBot subtracts these offsets in local coordinates. The switch
-      # axis is on top, but the socket pads and pickup point are underneath.
-      - regex: '^MX_HanElectricity_CPG151101S11-16$'
-        offset_x: 0.635
-        offset_y: -3.81
-      # Through-hole footprints use pin 1 as their anchor.
-      - regex: '^PinHeader_1x10_P2\.54mm_Vertical$'
-        offset_y: 11.43
-      - regex: '^PinHeader_1x05_P2\.54mm_Vertical$'
-        offset_y: 5.08
-      - regex: '^L_Radial_D8\.7mm_P5\.00mm_Fastron_07HCP$'
-        offset_x: -2.5
     # UMA's JLC rotation rules for the packages used on INDEX.
     rotations:
       - ['^Crystal_SMD_3225', 180]

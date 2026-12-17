@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="714" viewBox="-15 -19 336 238">
+  <title>INDEX three-board cutting study. One unscored 306 × 196 mm sheet.</title>
+  <desc>Parts face up. Right board rotated 90 degrees clockwise, trackpad flipped. Pale areas are scrap. No cut paths.</desc>
+  <rect x="-15" y="-19" width="336" height="238" fill="#ffffff"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#163249">
+  <text x="0" y="-7" font-size="5" font-weight="bold">INDEX · 306 × 196 mm</text>
+  <text x="306" y="-7" font-size="4.3" text-anchor="end">One reflow face · 3 mm minimum gap</text>
+  <rect width="306" height="196" fill="#e7ecf1" stroke="#698094" stroke-width=".6"/>
+  <polygon points="0,15 4,11 122,11 126,15 126,82 145,120 145,150 123,172 119,188 115,192 89,192 71,182 4,182 0,178" fill="#136664"/>
+  <circle cx="5" cy="16" r="1.1" fill="white"/>
+  <circle cx="119.7" cy="16" r="1.1" fill="white"/>
+  <circle cx="5" cy="71.5" r="1.1" fill="white"/>
+  <circle cx="121" cy="73.5" r="1.1" fill="white"/>
+  <circle cx="12" cy="177" r="1.1" fill="white"/>
+  <circle cx="41" cy="177" r="1.1" fill="white"/>
+  <circle cx="66" cy="177" r="1.1" fill="white"/>
+  <circle cx="141.5" cy="139" r="1.1" fill="white"/>
+  <circle cx="112" cy="186" r="1.1" fill="white"/>
+  <circle cx="36.3" cy="16" r="1.1" fill="white"/>
+  <circle cx="36.3" cy="66" r="1.1" fill="white"/>
+  <circle cx="119.7" cy="66" r="1.1" fill="white"/>
+  <circle cx="14" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="33.05" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="52.1" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="71.15" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="90.2" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="109.25" cy="86" r="2" fill="#aed2de"/>
+  <circle cx="18.7625" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="37.8125" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="56.8625" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="75.9125" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="94.9625" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="114.012" cy="105.05" r="2" fill="#aed2de"/>
+  <circle cx="23.525" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="42.575" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="61.625" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="80.675" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="99.725" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="118.775" cy="124.1" r="2" fill="#aed2de"/>
+  <circle cx="33.05" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="52.1" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="71.15" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="90.2" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="109.25" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="128.3" cy="143.15" r="2" fill="#aed2de"/>
+  <circle cx="14" cy="162.2" r="2" fill="#aed2de"/>
+  <circle cx="33.05" cy="162.2" r="2" fill="#aed2de"/>
+  <circle cx="52.1" cy="162.2" r="2" fill="#aed2de"/>
+  <circle cx="71.15" cy="162.2" r="2" fill="#aed2de"/>
+  <circle cx="101" cy="170.5" r="2" fill="#aed2de"/>
+  <polygon points="299,179.5 303,175.5 303,57.5 299,53.5 243,53.5 197.5,8 133,8 129,12 129,64.5 139,83.5 139,98.5 149,115.5 149,183.5 161,196 209,196 241,179.5" fill="#264e73"/>
+  <circle cx="296" cy="173.5" r="1.1" fill="white"/>
+  <circle cx="298" cy="60.5" r="1.1" fill="white"/>
+  <circle cx="259.5" cy="174.5" r="1.1" fill="white"/>
+  <circle cx="258.5" cy="58.5" r="1.1" fill="white"/>
+  <circle cx="154" cy="171.5" r="1.1" fill="white"/>
+  <circle cx="154" cy="149.5" r="1.1" fill="white"/>
+  <circle cx="154" cy="119.5" r="1.1" fill="white"/>
+  <circle cx="208" cy="192.5" r="1.1" fill="white"/>
+  <circle cx="145" cy="89.5" r="1.1" fill="white"/>
+  <circle cx="282" cy="147.25" r="1.1" fill="white"/>
+  <circle cx="290.877" cy="162.625" r="1.1" fill="white"/>
+  <circle cx="273.123" cy="162.625" r="1.1" fill="white"/>
+  <circle cx="180" cy="14.5" r="1.1" fill="white"/>
+  <circle cx="180" cy="62.5" r="1.1" fill="white"/>
+  <circle cx="136" cy="14.5" r="1.1" fill="white"/>
+  <circle cx="136" cy="62.5" r="1.1" fill="white"/>
+  <circle cx="246" cy="165.5" r="2" fill="#aed2de"/>
+  <circle cx="246" cy="146.45" r="2" fill="#aed2de"/>
+  <circle cx="246" cy="127.4" r="2" fill="#aed2de"/>
+  <circle cx="246" cy="108.35" r="2" fill="#aed2de"/>
+  <circle cx="246" cy="89.3" r="2" fill="#aed2de"/>
+  <circle cx="246" cy="70.25" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="170.262" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="151.213" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="132.162" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="113.113" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="94.0625" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="75.0125" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="175.025" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="155.975" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="136.925" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="117.875" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="98.825" r="2" fill="#aed2de"/>
+  <circle cx="207.9" cy="79.775" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="184.55" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="165.5" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="146.45" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="127.4" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="108.35" r="2" fill="#aed2de"/>
+  <circle cx="188.85" cy="89.3" r="2" fill="#aed2de"/>
+  <circle cx="169.8" cy="172.65" r="2" fill="#aed2de"/>
+  <circle cx="169.8" cy="153.6" r="2" fill="#aed2de"/>
+  <circle cx="169.8" cy="134.55" r="2" fill="#aed2de"/>
+  <circle cx="169.8" cy="115.5" r="2" fill="#aed2de"/>
+  <circle cx="161.5" cy="85.5" r="2" fill="#aed2de"/>
+  <circle cx="226.95" cy="55.9625" r="2" fill="#aed2de"/>
+  <polygon points="252,0 306,0 306,50 252,50" fill="#67518a"/>
+  <circle cx="255" cy="3" r="1.1" fill="white"/>
+  <circle cx="255" cy="47" r="1.1" fill="white"/>
+  <circle cx="303" cy="3" r="1.1" fill="white"/>
+  <circle cx="303" cy="47" r="1.1" fill="white"/>
+  <circle cx="263" cy="90.5" r="2" fill="#ffd182"/>
+  <circle cx="263" cy="130.5" r="2" fill="#ffd182"/>
+  <rect x="295" y="103" width="7.35" height="9" fill="#ffd182"/>
+  <g fill="#fff" font-weight="bold" font-size="6" text-anchor="middle">
+    <text x="63" y="42">Left</text>
+    <text x="274" y="110" transform="rotate(90 274 110)">Right · 90°</text>
+    <text x="279" y="24">Pad</text>
+    <text x="279" y="31" font-size="4" font-weight="normal">flipped</text>
+  </g>
+  <text x="0" y="209" font-size="4.2">Grey is waste. Amber marks USB and microphone ports. Concept only, no cutting paths.</text>
+  </g>
+</svg>

@@ -66,6 +66,8 @@ def check_stack(host, upper):
     w,h = TOUCH_SIZE
     require((w,h)==(42,36) and TOUCH_BOARD_SIZE==(54,50), 'trackpad dimensions')
     field = (x-w/2,x+w/2,y-h/2,y+h/2)
+    cx,cy = TOUCH_BOARD_XY
+    width,height = TOUCH_BOARD_SIZE
     for index,board in enumerate((host,upper)):
         for n,pos in TOUCH_MOUNTS.items():
             ref = f'H{n-12*index}'
@@ -82,6 +84,11 @@ def check_stack(host, upper):
                     ref+' obstructs a trackpad spacer')
             if index:
                 require(box[3]<field[2], ref+' intrudes into electrode field')
+                if ref != 'J1':  # J1 only takes the tails of the hand-fitted J8 strip.
+                    x0,x1,y0,y1 = box
+                    require(min(x0-(cx-width/2), cx+width/2-x1,
+                                y0-(cy-height/2), cy+height/2-y1) >= 2.5,
+                            ref+' violates the assembly edge clearance')
 
 
 def check_touchpad(b, host):
@@ -95,9 +102,9 @@ def check_touchpad(b, host):
                 f'touchpad {ref} placement')
 
     u, e = b['U1'], b['E1']
-    x,y = TOUCH_BOARD_XY[0]-9,TOUCH_BOARD_XY[1]-21
+    x,y = TOUCH_BOARD_XY[0]-9,TOUCH_BOARD_XY[1]-19.8
     placement('E1', *TOUCH_XY, 0, 'F.Cu')
-    placement('U1', x, y, 270)
+    placement('U1', x, y, 0)
     require('exclude_from_bom' in one(e,'attr'), 'E1 is printed copper')
     require(value(u)=='MTCH6102-I/MV' and
             u[1]=='Package_DFN_QFN:UQFN-28-1EP_4x4mm_P0.4mm_EP2.35x2.35mm',

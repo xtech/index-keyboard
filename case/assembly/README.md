@@ -17,7 +17,7 @@ Open a named view and show its matching saved section. The three favorite parame
 | View and section | Control | What to inspect |
 | --- | --- | --- |
 | [LCD mounting](lcd.png) | Fixed | Follow H12 through the washer, carrier, 5.8 mm spacer and main PCB into the tray. Check the air gap below the lens. |
-| [Microphone port](microphone.png) | Fixed | Inspect the separate through-bore, compressed foam seal and top of MIC1. MIC2 repeats this stack 40 mm to the right. |
+| [Microphone port](microphone.png) | Fixed | Inspect the separate through-bore and foam ring centered on the offset inlet of MIC1. MIC2 repeats this stack 40 mm to the right. |
 | [Trackpad stack](pad.png) | Fixed | Follow the diagonal through H13 and H16. Inspect the 8.2 mm spacers, two boards, bonded cover and low heads. |
 | [Click travel](click.png) | `press52`, `press53`, `press54` | Set 0.25 mm for nominal travel. The cut crosses SW52 and SW53 on H’s row. View SW54 beside N from above. |
 
@@ -35,7 +35,8 @@ SolidCraft checked 231 closed bodies at rest, with each button pressed alone by 
 | Display surface to clear cover | 0.69 mm |
 | Lens edge bond gap | 0.30 mm per side |
 | Each microphone tube | Ø1.8 × 10.3 mm |
-| Foam thickness at each microphone | 0.8 mm free, 0.6 mm installed |
+| MSM261DGT003 body | 4 × 2 × 1.1 mm |
+| [Foam ring](../right/mic-gasket.svg) at each inlet | Ø3.2 mm outside, Ø1.1 mm inside, 0.7 mm free, 0.5 mm installed |
 | Trackpad support hole spacing | 48 × 44 mm |
 | Trackpad adhesive and cover | 0.10 + 2.00 mm |
 | Trackpad cover edge gap | 0.35 mm per side |

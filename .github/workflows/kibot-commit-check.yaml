@@ -37,7 +37,7 @@ jobs:
           dpkg-deb --extract "$package" /
           test -d /usr/share/kicad/3dmodels
 
-      - name: Check and build every board
+      - name: Check source boards and merge one four-layer top-side JLCPCB job
         run: python3 .github/scripts/kicad.py build
 
       - name: Upload design rule reports
@@ -45,7 +45,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: kibot-drc
-          path: build/kibot-outputs/*/*-drc.html
+          path: |
+            build/kibot-outputs/*/*-drc.html
+            build/kibot-outputs/joined/joined-drc.json
           if-no-files-found: error
 
       - name: Upload all board outputs
@@ -56,14 +58,11 @@ jobs:
           path: build/kibot-outputs/
           if-no-files-found: error
 
-      - name: Upload JLCPCB Gerbers, BOMs and CPLs for all boards
+      - name: Publish the single joined JLCPCB review bundle
         uses: actions/upload-artifact@v7
         with:
-          name: JLCPCB
-          path: |
-            build/kibot-outputs/*/*-JLCPCB.zip
-            build/kibot-outputs/*/*_bom_jlc.csv
-            build/kibot-outputs/*/*_cpl_jlc.csv
+          path: build/JLCPCB.zip
+          archive: false
           if-no-files-found: error
 
   diff:

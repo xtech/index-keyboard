@@ -92,6 +92,8 @@ def summarize(orders, records, sets):
     for part in parts:
         code = part['JLC']
         p = records[code]
+        if code not in stock.HAND and p.get('PCBA') != 'Economic and Standard':
+            raise ValueError(f"{code}: Economic PCBA not confirmed. Check the listing and refresh stock.")
         required = part['Qty']
         available = int(p['Stock'])
         unit = Decimal(p['USD'])
@@ -107,7 +109,7 @@ def summarize(orders, records, sets):
         if int(p['Presale']) < required*sets:
             print(f'Check {code} at checkout: {available} in stock, pre-sale {p["Presale"]}.')
         result.append(dict(part, USD=p['USD'], SetUSD=f'{unit*required:.4f}',
-                           **{key:p[key] for key in ('Stock','Library','Minimum','Loss','Presale',
+                           **{key:p[key] for key in ('Stock','Library','PCBA','Minimum','Loss','Presale',
                               'Manufacturer','Package','CheckedUTC')}))
     return sorted(result,key=lambda r:-Decimal(r['SetUSD']))
 
@@ -116,13 +118,15 @@ def verify(boards, reports, export, refresh, sets, *, from_csv=False):
     if sets is not None and sets < 1:
         raise ValueError('Enter at least one set')
     source = BOM if from_csv else reports
-    orders, files = {}, {}
+    orders, files, hand = {}, {}, []
     for board, placed in boards.items():
         path = board+'.csv'
         rows, orders[board] = read_placements(board, placed, source/path)
         files[BOM/path] = csv_text(rows)
+        hand.extend(dict(Board=board, **row) for row in rows if row['JLC'] in stock.HAND)
     parts = combined(orders)
     files[BOM/'combined.csv'] = csv_text(parts)
+    files[BOM/'hand.csv'] = csv_text(hand)
     for target, data in files.items():
         if export:
             target.write_text(data, encoding='utf-8')
@@ -151,5 +155,6 @@ def check_stock(orders, report, refresh, sets):
                  for row in summary)
     print(f'{len(summary)} JLC parts verified for {sets} set(s), '
           f'first-tier component cost ${total:.4f} per set before assembly.')
-    print(f'Parts allowance for {sets} set(s) with separate jobs, '
+    print(f'All-item comparison for {sets} set(s) including hand parts, with separate jobs, '
           f'minimums and feeder loss: ${budget:.4f} before price breaks and fees.')
+    print('Run keyboard/tools/cost.py with --prices build/checks/stock.csv for the one-keyboard estimate.')

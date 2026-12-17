@@ -22,8 +22,8 @@ filters:
       - column: JLC
         regex: '^C[0-9]+$'
     exclude_any: &manual_parts
-      - column: References
-        regex: '^LCD1$'
+      - column: Assembly
+        regex: '^Hand$'
 
 variants:
   - name: rotated
@@ -77,6 +77,8 @@ outputs:
     comment: Gerbers compatible with JLCPCB
     type: gerber
     options:
+      # Keep manual copper and solder mask but omit manual paste apertures.
+      dnf_filter: assembly_parts
       exclude_edge_layer: true
       exclude_pads_from_silkscreen: true
       plot_sheet_reference: false

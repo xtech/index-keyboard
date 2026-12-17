@@ -71,12 +71,19 @@ def netlist(schematic):
     return components, pins
 
 
-def mirror(item):
-    """Flip a local footprint across its X axis, before rotation."""
+def flip_layers(item):
+    """Turn a four-layer board over, including surface layers and inner copper."""
     for layer in many(item, "layer") + many(item, "layers"):
         for i, value in enumerate(layer[1:], 1):
             if value.startswith(("F.", "B.")):
                 layer[i] = Q(("B" if value[0] == "F" else "F") + value[1:])
+            elif value in ("In1.Cu", "In2.Cu"):
+                layer[i] = Q("In2.Cu" if value == "In1.Cu" else "In1.Cu")
+
+
+def mirror(item):
+    """Flip a local footprint element across its X axis, before rotation."""
+    flip_layers(item)
     if corners := one(item, "chamfer"):
         flipped = {"top_left":"bottom_left", "bottom_left":"top_left",
                    "top_right":"bottom_right", "bottom_right":"top_right"}
@@ -85,9 +92,20 @@ def mirror(item):
         for point in many(item, tag):
             point[2] = -float(point[2])
     if effects := one(item, "effects"):
-        effects.append(["justify", "mirror"])
+        justify = one(effects, "justify")
+        if not justify:
+            effects.append(["justify", "mirror"])
+        elif "mirror" in justify:
+            justify.remove("mirror")
+            if len(justify) == 1:
+                effects.remove(justify)
+        else:
+            justify.append("mirror")
     for pts in many(item, "pts"):
         mirror(pts)
+    if primitives := one(item, "primitives"):
+        for shape in primitives[1:]:
+            mirror(shape)
 
 
 def rotate(x, y, angle):
@@ -178,18 +196,31 @@ def footprint(component, pads, pose, label, side):
     return fp
 
 
+def placement_zones(side):
+    """Keep copper pours out of the sensing field while permitting RX bridges."""
+    if side != "touchpad":
+        return []
+    from geometry import ORIGIN, TOUCH_XY, TOUCH_SIZE
+    x, y = (a+b for a,b in zip(ORIGIN, TOUCH_XY))
+    w, h = TOUCH_SIZE
+    return [parse(f'''(zone (net "") (layers "F.Cu" "In1.Cu" "In2.Cu" "B.Cu")
+        {dump(uid("touchpad/field"))} (name "E1 sensing field")
+        (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.1)
+        (keepout (tracks allowed) (vias allowed) (pads allowed)
+                 (copperpour not_allowed) (footprints allowed))
+        (polygon (pts (xy {x-w/2} {y-h/2}) (xy {x+w/2} {y-h/2})
+                      (xy {x+w/2} {y+h/2}) (xy {x-w/2} {y+h/2}))))''')]
+
+
 def board(side, components, pins, positions, refs, edges, legends):
     missing = components.keys() - positions.keys()
     extra = positions.keys() - components.keys()
     if missing or extra:
         raise ValueError(f"{side}: missing placements {sorted(missing)}, extra placements {sorted(extra)}")
-    layers = LAYERS
-    if side == "touchpad":
-        layers = ["layers", *[row for row in LAYERS[1:] if row[1] not in ("In1.Cu","In2.Cu")]]
     data = ["kicad_pcb", ["version", 20260206], ["generator", Q("index")],
             ["general", ["thickness", 1.6]], ["paper", Q("A3")],
             ["title_block", ["title", Q(f"INDEX / {side.upper()}")], ["comment", 1, Q("Placement only")]],
-            layers, ["setup", ["pad_to_mask_clearance", 0]]]
+            LAYERS, ["setup", ["pad_to_mask_clearance", 0]]]
     for ref, comp in components.items():
         data.append(footprint(comp, pins[ref], positions[ref], refs.get(ref), side))
     if side == "left":
@@ -214,6 +245,7 @@ def board(side, components, pins, positions, refs, edges, legends):
         data.append(["gr_text", Q(text), ["at", x, y, angle],
                      ["layer", Q("F.SilkS")], uid(f"{side}/legend/{text}"),
                      ["effects", ["font", ["size", size, size], ["thickness", size * 0.15]]]])
+    data.extend(placement_zones(side))
     return dump(data) + "\n"
 
 
@@ -224,7 +256,9 @@ def build(side):
     target = base.with_suffix(".kicad_pcb")
     if target.exists():
         previous = load(target)
-        if any(one(previous, tag) for tag in ("segment", "arc", "via", "zone")):
+        zones = many(previous, "zone")
+        if (any(one(previous, tag) for tag in ("segment", "arc", "via"))
+                or zones and zones != placement_zones(side)):
             raise ValueError(f"{target} already has copper features. Refusing to overwrite routing.")
     components, pins = netlist(base.with_suffix(".kicad_sch"))
     if side == 'touchpad':
@@ -246,3 +280,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for side in ([args.side] if args.side else projects):
         build(side)
+    import joined
+    joined.build()
