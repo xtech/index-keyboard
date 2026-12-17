@@ -16,13 +16,13 @@ Download and extract the repository ZIP or clone it. Keep the folders together s
 | --- | --- | --- |
 | Play with the display | A browser | Open [preview/index.html](preview/index.html) **locally**, press **Play**, then try Space or Enter. [Pip controls and demo](preview/README.md) |
 | Check your reach | A4 printer | Print [both templates](docs/fit-guide.pdf) at 100%. Measure the 50 mm scale, then try the thumb keys and buttons. |
-| Try a full-size model | 3D printer | Print the [four-piece mockup](case/mockup/README.md). The controls are fixed. No electronics or fasteners needed. |
+| Try a full-size model | 3D printer | Print the [six-piece mockup](case/mockup/README.md). The controls are fixed. No electronics or fasteners needed. |
 | Inspect the enclosure | SolidCraft | Open [INDEX.sc](case/assembly/INDEX.sc) and try the saved sections. The [case guide](case/README.md) links all 19 STL files. |
 | Test the microphones in software | C11 compiler and Make | Run `make check-audio` from the repository root. The [bench example](firmware/audio/README.md) uses simulated signals for the host test. |
 
 ## Electronics
 
-Each half has 29 matrix keys at 19.05 mm pitch. Nav and Space use 1.75u caps on single switches angled 12° in opposite directions. The 59th key sits immediately left of Y. It gates both microphone data lines independently of the scan matrix.
+Each half has 29 matrix keys at 19.05 mm pitch. Both Space keys use 1.75u caps on single switches angled 12° in opposite directions. The left Shift is also 1.75u on a single switch. The 59th key sits immediately left of Y. It gates both microphone data lines independently of the scan matrix.
 
 The right half has the only USB-C port. A keyed five-wire cable carries power and UART between the RP2350B controllers. The left controller drives a 3.2″, 320 × 240 display. Each side has a magnetic status flag.
 

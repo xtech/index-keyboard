@@ -9930,7 +9930,7 @@
 	(footprint "Diode_SMD:D_SOD-123"
 		(layer "B.Cu")
 		(uuid "165b4b8b-24b5-55bb-8d62-b1e4a2966c99")
-		(at 100.4 157.95 180)
+		(at 93.2562 157.95 180)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(path "/6330d573-f122-58f6-b3cd-fdc1aeafe046/2ada8f6a-db1a-57b4-ab0a-9323c7359aa6")
@@ -16778,7 +16778,7 @@
 	(footprint "Keyboard:MX_HanElectricity_CPG151101S11-16"
 		(layer "F.Cu")
 		(uuid "7fc7af3a-0521-59d2-97f0-b79a737910eb")
-		(at 105.05 154.15 0)
+		(at 97.9062 154.15 0)
 		(descr "Cherry MX switch on top, HanElectricity CPG151101S11-16 hot-swap socket on bottom, 1.6 mm board. Switch axis at origin. Socket center at (-0.635, -3.81) viewed from top. https://jlcpcb.com/partdetail/C41430893"
 		)
 		(tags "MX hotswap 1u 5-pin")
@@ -22284,10 +22284,38 @@
 	)
 	(gr_line
 		(start 72 189)
-		(end 72 26)
+		(end 72 165.5)
 		(stroke (width 0.1) (type solid))
 		(layer "Edge.Cuts")
 		(uuid "bace888e-d4eb-516f-87a4-35e4c0664882")
+	)
+	(gr_line
+		(start 72 165.5)
+		(end 75 162)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+		(uuid "142da26e-fc04-5743-ac6a-510be2ef08d0")
+	)
+	(gr_line
+		(start 75 162)
+		(end 75 108)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+		(uuid "dd894a41-a3cb-56ff-8a49-f9bffa51d8cf")
+	)
+	(gr_line
+		(start 75 108)
+		(end 72 104.5)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+		(uuid "d889fb3b-cf35-5fe3-add3-34db7350e1d3")
+	)
+	(gr_line
+		(start 72 104.5)
+		(end 72 26)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+		(uuid "46c2900b-00a5-5622-9dc0-c4b961394cc2")
 	)
 	(gr_text "SWD"
 		(at 89 77.15 0)

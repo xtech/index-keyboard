@@ -1,4 +1,4 @@
-"""Build the four INDEX SolidCraft print masters and the linked fit model."""
+"""Build the six INDEX SolidCraft print masters and the linked fit model."""
 
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -13,13 +13,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from shell import Part
 from assembly.placement import RIGHT_X, RIGHT_Y, MIDDLE
-from keys import SEAT, insert
+from keys import SEAT, insert, space
 from shells import enclosure
 from marks import key_legends, shell_legends
+from geometry import keys
 from plates import package
 
 CLI = os.environ.get("SOLIDCRAFT_CLI", "solidcraft-cli")
-PARTS = ("left-shell", "right-shell", "left-keys", "right-keys")
+PARTS = ("left-shell", "right-shell", "left-keys", "right-keys", "left-space", "right-space")
+INSERTS = ("keys", "space")
 MODEL = "INDEX-mockup"
 
 
@@ -53,7 +55,7 @@ def build(folder, title, part, export=True):
                 seat = SEAT + next(lifts)
                 carriers = [b["bbox"]["min"][2] for b in reply["bodies"]
                             if b["name"].split(" (")[0] == "Carrier"]
-                if len(carriers) != 2 or any(abs(z-seat) > .001 for z in carriers):
+                if len(carriers) != 4 or any(abs(z-seat) > .001 for z in carriers):
                     raise RuntimeError(f"Incorrect carrier height at {seat} mm: {carriers}")
             print(title, reply["body_count"], "closed solids, no clashes", flush=True)
     if export:
@@ -61,26 +63,31 @@ def build(folder, title, part, export=True):
     return out[-1]
 
 
+def legends(part, side, kind):
+    """Add only the flush legends of the caps in this insert."""
+    numbers = {n for n, *_ in keys(side)}
+    key_legends(part, side, {29} if kind == "space" else numbers - {29})
+
+
 def master(folder, title):
     side, kind = title.split("-")
-    if kind == "keys":
-        part = insert(side)
-        key_legends(part, side)
+    if kind in INSERTS:
+        part = (insert if kind == "keys" else space)(side)
+        legends(part, side, kind)
     else:
         part = enclosure(side)
-        if side == "right":
-            shell_legends(part)
+        shell_legends(part, side)
     return build(folder, title, part)
 
 
 def assembly(folder, count):
     scene = Part()
     scene.add("parameters.add", name="lift", expression="0 mm", favorite=True,
-              comment="Lift both key inserts. Try 35 mm to inspect the two pockets.")
+              comment="Lift all four key inserts. Try 35 mm to inspect the pockets.")
     for name in PARTS:
         side,kind = name.split("-")
         x,y = (0,0) if side == "left" else (RIGHT_X,RIGHT_Y)
-        z = f"{SEAT} mm + lift" if kind == "keys" else 0
+        z = f"{SEAT} mm + lift" if kind in INSERTS else 0
         scene.add("component.insert_design", name=name.replace("-", " ").capitalize(),
                   path=name+".sc", matrix=[1,0,0,x, 0,1,0,y, 0,0,1,z])
     for name,yaw,pitch,fov in [("Overview",-.08,1.08,.42),("Plan",0,1.5707,.42),

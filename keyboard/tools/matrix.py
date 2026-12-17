@@ -32,8 +32,7 @@ def draw_matrix(sheet):
             s.wire(sw['2'], (x + 22.86, y), d['2'])
             s.wire(d['1'], (x + 22.86, y + 20.32))
     legend = 316.23
-    wide = 'Space' if s.side == 'right' else 'Nav'
-    labels = [('SW25–28', 'Bottom row   /   1u'), ('SW29', wide+'   /   1.75u')]
+    labels = [('SW25–28', 'Bottom row   /   1u'), ('SW29', 'Space   /   1.75u')]
     for i, (ref, function) in enumerate(labels):
         y = 205.74 + 6.35 * i
         s.text(ref, (legend, y), 1.524, True)

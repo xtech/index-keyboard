@@ -138,7 +138,8 @@ class Scene(Part):
             self.put("spacer", f"{title} sleeve {i}", ox+x,oy+y,TOP,color=BLACK)
         for n,x,y,angle in keys(side):
             x,y=local((x,y))
-            family = ("accent" if n==29 else "thumb" if n>=27 else
+            family = ("accent" if n==29 else "wide" if key_width(side,n)!=1 else
+                      "thumb" if n>=27 else
                       "secondary" if n%6==1 or n>=25 else "primary")
             self.key(family, f"{title} SW{n}", ox+x,oy+y,TOP,angle)
         rx,ry = rocker_xy(side)
@@ -312,10 +313,11 @@ if __name__=="__main__":
     if (OUT/".~INDEX.sc.lock").exists():
         raise SystemExit("Close INDEX.sc in SolidCraft before rebuilding the assembly.")
     (OUT/"envelopes").mkdir(exist_ok=True)
-    styles={"primary":PAPER,"secondary":"#f8f8f5","thumb":PAPER,"accent":STONE}
+    styles={"primary":PAPER,"secondary":"#f8f8f5","thumb":PAPER,"accent":STONE,
+            "wide":"#f8f8f5"}
     def envelope(item):
         style,color=item
-        units=key_width("left",29) if style=="accent" else 1
+        units=key_width("left",29) if style in ("accent","wide") else 1
         return compile_design(key_envelope(color,units),OUT/"envelopes"/(style+".sc"))
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(envelope,styles.items()))

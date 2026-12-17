@@ -24,7 +24,7 @@ sys.path[:0] = [str(HERE / "assembly"), str(HERE.parent / "keyboard" / "tools")]
 from assembly.build import Scene
 from assembly.placement import RIGHT_X, RIGHT_Y
 from check import KEY_COUNT, bounds, pads, pose, read_board
-from geometry import CLICKS, NAV_XY, ORIGIN, PITCH, SPACE_XY, key_width, rear, rocker_xy
+from geometry import CLICKS, LEFT_SPACE_XY, ORIGIN, PITCH, SPACE_XY, key_width, rear, rocker_xy
 from geometry import TOUCH_XY, TOUCH_SIZE, TOUCH_BOARD_XY, TOUCH_BOARD_SIZE, TOUCH_MOUNTS
 from shell import TOUCH_COVER, TOUCH_RADIUS
 from geometry import LCD_ACTIVE, LCD_MOUNTS, MIC_PORTS
@@ -408,7 +408,7 @@ def check_keyboard(side, pcb, parts, transforms):
         housing = box(*center, PCB_TOP, 18.9, 13.7, 13.7)
         w = 18.2 + PITCH*(key_width(side,n)-1)
         if n == 29:
-            target = NAV_XY if side=="left" else SPACE_XY
+            target = LEFT_SPACE_XY if side=="left" else SPACE_XY
             match(xy, np.array(target)*[1,-1], title+" thumb position")
             match(w, 32.4875, title+" 1.75u bar")
         if n == 30:

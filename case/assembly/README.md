@@ -48,7 +48,7 @@ Boards, switches, ports, display, motor and sensor use simplified envelopes. The
 
 ## Reproduce the images
 
-The [assembly generator](build.py) produces the native archive, outlined snapshot and four cutaways. [Rebuild the individual parts first](../README.md#rebuild) after a geometry change. The studio renders require Blender 4.5, Node.js, Roboto Bold and DejaVu Sans. Font paths in [studio.py](studio.py) match Ubuntu. Run from the repository root.
+The [assembly generator](build.py) produces the native archive, outlined snapshot and four cutaways. [Rebuild the individual parts first](../README.md#rebuild) after a geometry change. The studio renders require Blender 4.5 or later (the current images use 5.3.1), Node.js, Roboto Bold and DejaVu Sans. Font paths in [studio.py](studio.py) match Ubuntu. Run from the repository root.
 
 ```sh
 mkdir -p build

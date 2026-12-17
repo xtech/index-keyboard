@@ -70,7 +70,7 @@ Both halves follow [RP2350 Figure 24](https://datasheets.raspberrypi.com/rp2350/
 
 ## GPIO map
 
-Each half scans five rows and six columns. SW1–24 fill four staggered rows of six. In the fifth row, SW25–28 take 1u caps. **SW29 is a 1.75u Nav key on the left and a 1.75u Space key on the right**. Each uses one centered MX switch without a stabilizer. Both connect to ROW4/COL4 (GP8/GP13) through D29. ROW4/COL5 is empty on both sides. SW30 operates the independent PTT gate. SW52–54 connect directly to the right MCU.
+Each half scans five rows and six columns. SW1–24 fill four staggered rows of six. In the fifth row, SW25–28 take 1u caps. **SW29 is a 1.75u Space key on both halves**, and left SW19 is a 1.75u Shift. Each uses one centered MX switch without a stabilizer. Both SW29 keys connect to ROW4/COL4 (GP8/GP13) through D29. Shift stays on ROW3/COL0 through D19. ROW4/COL5 is empty on both sides. SW30 operates the independent PTT gate. SW52–54 connect directly to the right MCU.
 
 Drive one row low at a time, leave inactive rows high impedance and read pulled-up columns. The cathode stripe on each 1N4148W faces its row. Key references count from the outside inward on both halves.
 

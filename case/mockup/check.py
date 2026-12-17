@@ -14,7 +14,7 @@ import shapely as sh
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from shell import local, LENS_XY, TOUCH_XY
-from geometry import keys, CLICKS
+from geometry import keys, key_width, CLICKS
 from plates import COLORS, MODEL, CORE
 
 
@@ -38,7 +38,8 @@ class Plate:
         f = np.array(faces, dtype=np.int64)
         mats = [e.attrib["displaycolor"] for e in doc.iter("base")]
         assert mats == list(COLORS)[:len(mats)]
-        assert len(mats) == {"left-keys":2,"right-keys":3,"left-shell":3,"right-shell":4}[title]
+        assert len(mats) == {"left-keys":2,"right-keys":3,"left-shell":3,"right-shell":4,
+                             "left-space":2,"right-space":2}[title]
         self.meshes = []
         first = 0
         for color,vol in enumerate(cfg.findall("object/volume")):
@@ -87,7 +88,9 @@ class Plate:
             area = self.section(z)
             assert not area.is_empty, (self.title,z)
             if last is None:
-                assert area.geom_type == "Polygon" and area.area > 10000
+                # A single first sheet: a full field, or the 1.75u thumb carrier.
+                floor = 500 if self.title.endswith("space") else 10000
+                assert area.geom_type == "Polygon" and area.area > floor, (self.title,area.area)
             else:
                 # A 45 degree overhang grows .2 per layer. Allow .02 for facets.
                 excess = area.difference(last.buffer(.22))
@@ -116,29 +119,52 @@ def insertion_gap(caps, tray, plane):
     return sh.distance(a,b[sh.STRtree(b).nearest(a)]).min()
 
 
+def well(tray, z, plane):
+    """Return the pocket opening at height z that holds this carrier."""
+    ring, = [r for g in sh.get_parts(tray.section(z)) for r in g.interiors
+             if sh.Polygon(r).contains(plane.representative_point())]
+    return sh.Polygon(ring)
+
+
 def check(side):
-    tray, caps = Plate(side+"-shell"), Plate(side+"-keys")
-    for plate in [tray,caps]:
+    tray = Plate(side+"-shell")
+    inserts = {"keys": Plate(side+"-keys"), "space": Plate(side+"-space")}
+    for plate in [tray, *inserts.values()]:
         plate.supports()
     size = [155,190,29.468] if side == "left" else [198,183,32.4]
-    assert np.allclose(tray.span,size,atol=.01) and abs(caps.h-10.5)<.001
-    plane = caps.section(.8)
+    assert np.allclose(tray.span,size,atol=.01)
     base = tray.section(17.29)
     rim = tray.section(17.31)
-    assert base.covers(plane)
-    gap = insertion_gap(caps,tray,plane)
-    assert .28 < gap < .31 and plane.buffer(.28).disjoint(rim)
-    skirt = caps.section(1.61)
-    assert len(skirt.geoms) == len(keys(side))
-    assert plane.covers(skirt)
-    top = caps.section(10.49)
+    feet, tops, planes, gaps = [], [], {}, []
+    for kind, caps in inserts.items():
+        assert abs(caps.h-10.5)<.001
+        plane = planes[kind] = caps.section(.8)
+        assert plane.geom_type == "Polygon" and base.covers(plane)
+        gap = insertion_gap(caps,tray,plane)
+        assert .28 < gap < .31 and plane.buffer(.28).disjoint(rim)
+        gaps.append(gap)
+        skirt = sh.get_parts(caps.section(1.61))
+        assert all(plane.covers(g) for g in skirt)
+        feet.extend(skirt)
+        tops.append(caps.section(10.49))
+    # Space sits in its own well. Solid deck separates it from the key field.
+    assert len(sh.get_parts(planes["keys"])) == 1 and planes["keys"].disjoint(planes["space"])
+    walls = []
+    for z in (17.31, 20.99, 21.29):
+        field, thumb = (well(tray, z, planes[k]) for k in ("keys","space"))
+        assert not field.equals(thumb)
+        walls.append(field.distance(thumb))
+    assert min(walls[:2]) > 2.0 and walls[2] > 1.6, walls
+    assert len(feet) == len(keys(side))
     for n,u,v,angle in keys(side):
         x,y = local((u,v))
-        foot, = [g for g in skirt.geoms if g.contains(sh.Point(x,y))]
+        foot, = [g for g in feet if g.contains(sh.Point(x,y))]
         assert foot.centroid.distance(sh.Point(x,y)) < .01
-        assert top.contains(sh.Point(x,y))
-        assert abs(foot.area - (584.5 if n==29 else 324.5)) < 1
-    print(side, len(skirt.geoms), "key skirts. Minimum mesh gap", round(gap,3), flush=True)
+        assert any(top.contains(sh.Point(x,y)) for top in tops)
+        assert abs(foot.area - (584.5 if key_width(side,n) != 1 else 324.5)) < 1
+        assert sh.Point(x,y).within(planes["space" if n == 29 else "keys"])
+    print(side, len(feet), "key skirts. Minimum mesh gap", round(min(gaps),3),
+          "Deck between wells", " / ".join(f"{w:.2f}" for w in walls), "mm", flush=True)
     deck = tray.section(21.29)
     x,y = LENS_XY if side=="left" else TOUCH_XY
     assert deck.contains(sh.Point(x,-y))

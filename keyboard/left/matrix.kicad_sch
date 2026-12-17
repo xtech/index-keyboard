@@ -3274,7 +3274,7 @@
 		(effects (font (size 1.524 1.524) (bold yes)) (justify left))
 		(uuid "63702d1c-adfc-5757-aef1-8eda5227f1b6")
 	)
-	(text "Nav   /   1.75u"
+	(text "Space   /   1.75u"
 		(exclude_from_sim no)
 		(at 330.2 212.09 0)
 		(effects (font (size 1.524 1.524) (bold yes)) (justify left))

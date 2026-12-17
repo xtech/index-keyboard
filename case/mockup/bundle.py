@@ -30,7 +30,7 @@ if __name__ == "__main__":
         for name in ("INDEX-mockup.sc","README.md","assembled.png","parts.png"):
             out.write(HERE/name, name)
         for side in ("left","right"):
-            for part in ("shell","keys"):
+            for part in ("shell","keys","space"):
                 stem = side+"-"+part
                 for ext in (".sc",".3mf"):
                     out.write(HERE/(stem+ext),stem+ext)

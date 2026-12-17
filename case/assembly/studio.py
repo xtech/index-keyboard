@@ -14,7 +14,7 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'keyboard'/'tools'))
-from geometry import ORIGIN, keys, LCD_ACTIVE, CLICKS
+from geometry import ORIGIN, keys, LCD_ACTIVE, CLICKS, ROCKER_LABEL, ROCKER_TEXT, rocker_mark
 sys.path.insert(0,str(ROOT/'case'/'assembly'))
 from placement import RIGHT_X, RIGHT_Y, MIDDLE, SPLIT_X
 
@@ -112,12 +112,12 @@ font=bpy.data.fonts.load('/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Ro
 icons=bpy.data.fonts.load('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
 
 
-def mark(legend,x,y,z,size,mat=ink,angle=0,spacing=1.0,face=font):
+def mark(legend,x,y,z,size,mat=ink,angle=0,spacing=1.0,face=font,align='CENTER'):
     g=bpy.data.curves.new(legend,'FONT')
     g.body=legend
     g.size=size
     g.font=face
-    g.align_x='CENTER'
+    g.align_x=align
     g.align_y='CENTER'
     g.space_character=spacing
     g.resolution_u=6
@@ -143,7 +143,7 @@ def mic_legend(x,y,z):
 
 
 labels={
-    'left':'esc 1 2 3 4 5 tab Q W E R T caps A S D F G shift Z X C V B ctrl alt fn del nav'.split(),
+    'left':'esc 1 2 3 4 5 tab Q W E R T caps A S D F G shift Z X C V B ctrl alt fn del space'.split(),
     'right':'back 0 9 8 7 6 \\ P O I U Y enter ; L K J H shift / . , M N M4 M3 M2 M1 space PTT'.split()
 }
 # Small secondary legends follow the number pad and navigation groups.
@@ -179,7 +179,7 @@ for b in parts:
         def legend(label,dx,dy,size,color,face=font):
             c,s=cos(radians(a)),sin(radians(a))
             mark(label,cx+c*dx-s*dy,cy+s*dx+c*dy,hi[2],size,color,a,1.0,face)
-        legend(label,0,2.1 if label not in ("space","nav") else .45,6.2 if not small else 4.55,ink)
+        legend(label,0,2.1 if label!="space" else .45,6.2 if not small else 4.55,ink)
         if label=="PTT":
             mic_legend(cx,cy-2.35,hi[2])
         if label in numpad:
@@ -245,6 +245,25 @@ for i,coord in enumerate(uv):
     layer.data[i].uv=coord
 stage(owl,False)
 mark('INDEX',RIGHT_X+80,RIGHT_Y+8,21.3,7,ink,spacing=1.16)
+# Printed outline around each flag bezel, branching to the same label.
+for side,(dx,dy) in (('left',(0,0)),('right',(RIGHT_X,RIGHT_Y))):
+    m=rocker_mark(side)
+    def place(points,z):
+        return [(dx+u,dy-v,z) for u,v in points]
+    n=len(m['outer'])
+    ring=mesh('Flag outline',place(m['outer'],21.316)+place(m['inner'],21.316),
+              [(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],ink)
+    stage(ring,side=='right')
+    # The round branch arrives as convex pieces, one face each.
+    verts,faces=[],[]
+    for piece in m['branch']:
+        faces.append(tuple(range(len(verts),len(verts)+len(piece))))
+        verts+=place(piece,21.317)
+    stage(mesh('Flag branch',verts,faces,ink),side=='right')
+    u,v=m['label']
+    # SolidCraft sizes capitals, Blender the em. Roboto Bold capitals are 0.711 em.
+    # About 0.4 mm of extra tracking, matching ROCKER_SPACING in the inlay.
+    mark(ROCKER_LABEL,dx+u,dy-v,21.3,ROCKER_TEXT/.711,ink,spacing=1.17,align='LEFT')
 mark('5 9    /    S P L I T',RIGHT_X+80,RIGHT_Y+2,21.3,2.25,ink)
 mark('●',RIGHT_X+94,RIGHT_Y+9,21.3,3.3,orange,face=icons)
 
