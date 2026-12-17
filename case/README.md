@@ -4,7 +4,7 @@
 
 [Full SolidCraft model](assembly/INDEX.sc) · [Inspection views](assembly/README.md) · [A4 reach templates](../docs/fit-guide.pdf) · [Electrical interfaces](../docs/hardware.md)
 
-For a quick physical reach test, use the [four-piece static mockup](mockup/README.md). Each key field prints on one carrier. The instructions below cover the separate electronics enclosure.
+For a quick physical reach test, use the [six-piece static mockup](mockup/README.md). Each key field prints on one carrier, with each angled Space key on its own small carrier. The instructions below cover the separate electronics enclosure.
 
 The white shell follows the staggered rows and angled thumb keys. The fixed color display sits beside the left magnetic flag. The other flag and haptic dial sit above the right number row. Two microphone ports open through the right fascia. The dedicated push-to-talk key sits immediately left of Y. Three mouse buttons and a fixed capacitive trackpad sit beside Space.
 
@@ -54,7 +54,7 @@ Start with a 0.4 mm nozzle, three walls and 0.15–0.20 mm layers. Use 0.15 mm l
 
 The sloped edges, peaked axle bores and short bridges are designed for support-free printing. Inspect the 1.6 mm dimple bridges, button catches, spacer bores and key openings in your slicer. Check the first layer for flare. Test one button and sleeve before printing both shells.
 
-Use 57 single-unit caps and two 1.75u caps with centered MX stems and no stabilizers. The model uses 18.2 × 18.2 mm skirts for 1u and 32.49 × 18.2 mm for 1.75u, with 2.8 mm corner radii. Square corners leave little room against the stepped bezel. SW29 is Nav on the left and Space on the right. Right SW30 takes a 1u PTT cap.
+Use 56 single-unit caps and three 1.75u caps with centered MX stems and no stabilizers. The model uses 18.2 × 18.2 mm skirts for 1u and 32.49 × 18.2 mm for 1.75u, with 2.8 mm corner radii. Square corners leave little room against the stepped bezel. SW29 is Space on both halves. Left SW19 is Shift. Right SW30 takes a 1u PTT cap.
 
 ## Left display
 

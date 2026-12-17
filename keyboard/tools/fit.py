@@ -77,7 +77,7 @@ def key(side,x,y,angle,n,bg):
     rect(-w/2+1.8,-7.75,w-3.6,14.1,None,GRAY,1.5,.18)
     txt(0,.27,str(n).zfill(2),3.1,INK,True,.5,True)
     if n==29:
-        txt(0,4.7,"NAV" if side=="left" else "SPACE",2.5,INK,True,.5,True)
+        txt(0,4.7,"SPACE",2.5,INK,True,.5,True)
     right = {12:"Y",18:"H",24:"N",30:"PTT"}
     if side=="right" and n in right:
         txt(0,4.7,right[n],2.5,INK,True,.5,True)

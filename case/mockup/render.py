@@ -67,11 +67,11 @@ def plate(side, kind):
     right = side == "right"
     x,y = (RIGHT_X,RIGHT_Y) if right else (0,0)
     if parts:
-        ob.location = x, y-(142 if kind=="keys" else 0), 0
+        ob.location = x, y-(0 if kind=="shell" else 142), 0
     else:
         a = radians(6 if right else -6)
         px,py = 72,-64-y
-        ob.location = x+px-px*cos(a)+py*sin(a), y+py-px*sin(a)-py*cos(a), 17.3 if kind=="keys" else 0
+        ob.location = x+px-px*cos(a)+py*sin(a), y+py-px*sin(a)-py*cos(a), 0 if kind=="shell" else 17.3
         ob.rotation_euler.z = a
 
 
@@ -81,7 +81,7 @@ def aim(ob, at, target):
 
 
 for hand in ("left","right"):
-    for kind in ("shell","keys"):
+    for kind in ("shell","keys","space"):
         plate(hand,kind)
 
 bpy.ops.mesh.primitive_plane_add(size=3500, location=(0,0,-.015))

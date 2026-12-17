@@ -13,7 +13,7 @@ import zipfile
 
 import bom
 from geometry import (DIODE, FIXED_LCD, LCD_HEADER, LCD_MOUNTS, LCD_SIZE, MX,
-                      NAV_XY, ORIGIN, PITCH, SPACE_XY, TOUCH_BOARD_XY,
+                      LEFT_SPACE_XY, ORIGIN, PITCH, SPACE_XY, TOUCH_BOARD_XY,
                       TOUCH_BOARD_SIZE, deck_shift, keys, key_width, holes,
                       outline, rear, rocker_xy)
 from touchpad import outline as touch_outline
@@ -367,7 +367,7 @@ def verify_interface(boards):
             require(math.dist(local(b['SW30']),(x-PITCH,y))<.001 and
                     pose(b['SW30'])[2]==0 and key_width(side,30)==1,
                     'PTT must be one pitch left of Y')
-        require(local(b['SW29'])==(NAV_XY if left else SPACE_XY) and
+        require(local(b['SW29'])==(LEFT_SPACE_XY if left else SPACE_XY) and
                 pose(b['SW29'])[2]==(-12 if left else 12) and key_width(side,29)==1.75,
                 side+' 1.75u thumb key')
         # In both hands the four six-key rows shift right by 0, ¼, ½ and 1 key.
@@ -375,6 +375,8 @@ def verify_interface(boards):
             row,col = divmod(n-1,6)
             x = (14 if left else 130) + PITCH*((col if left else -col)+(0,.25,.5,1)[row])
             y = (47 if left else 27) + row*PITCH
+            # A wide row key grows outward, keeping its inner edge on the stagger.
+            x -= PITCH*(key_width(side,n)-1)/2 * (1 if left else -1)
             require(math.dist(local(b[f'SW{n}']),(x,y))<.001, f'{side} SW{n} row stagger')
         check_keycaps(side,b)
         check_rear_clearance(side,b)

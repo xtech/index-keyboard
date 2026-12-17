@@ -90,11 +90,12 @@ def outer(side):
     top=rear(side)-4
     if side=="left":
         points=[(-5,top,6),(131,top,6),(131,42,10),(150,80,10),(150,113,7),
-                (127.5,135.5,6),(122,158,7),(88,158,7),(70,148,8),(-5,148,7)]
+                (127.5,135.5,6),(122,158,7),(88,158,7),(70,148,8),(-5,148,7),
+                (-5,113.5,5),(-2,110,5),(-2,60,5),(-5,56.5,5)]
     else:
         points=[(13,top,6),(149,top,6),(149,31,9),(165.5,63,10),(165.5,114,7),
                 (150,129,7),(81,129,6),(64,139,7),(49,139,7),(30,149,7),
-                (-32.5,149,7),(-32.5,73.5,8),(13,28,8)]
+                (-32.5,149,7),(-32.5,81,5),(-14,70,4),(-8,41,4),(3,36,4),(13,26,5)]
     return contour(side,points)
 
 
@@ -107,7 +108,9 @@ def wells(side):
             thumb = x,y,a
         else:
             # The right PTT switch is outside the matrix but shares Y's well.
-            rows.setdefault(y,[]).append(x)
+            # A wide key adds its extra half-width on both sides of its switch.
+            extra=PITCH*(key_width(side,n)-1)/2
+            rows.setdefault(y,[]).extend((x-extra,x+extra))
     half=9.8   # 0.7 mm radial clearance past each 18.2 mm key skirt.
     left,right=[],[]
     for y,row in sorted(rows.items()):
@@ -201,7 +204,7 @@ def fascia(side):
     rounded_profile(p, side, "Surround", outer(side), "rise", "new", 0, 5)
     p.add("solid.chamfer", name="Face-down print lead", edges=[[55,4-rear(side),11.9]], distance=2)
     p.add("solid.fillet", name="Shoulder roll", edges=[[55,4-rear(side),9.9]], radius="crown")
-    titles = ("Key well","Nav well" if side=="left" else "Space well")
+    titles = ("Key well","Space well")
     for title,profile in zip(titles,wells(side)):
         rounded_profile(p, side, title, profile, "rise + 2", "cut", -1, 8)
         x,y,_=profile[0]
@@ -259,13 +262,14 @@ def plate(side):
     if side=="left":
         profile=[(1,29.5),(9,29.5),(13,33.5),(115,33.5),(117,31.5),
                  (125,31.5),(125,43),(144,81),(144,110),(122,132),
-                 (118,148),(114,152),(90,152),(71,142),(5,142),(1,138)]
+                 (118,148),(114,152),(90,152),(71,142),(5,142),(1,138),
+                 (1,116),(4,112.5),(4,57.5),(1,54)]
     else:
         # Keep the SW54 passage above the sensor header and clear H14.
         profile=[(19,11.5),(26,11.5),(29,14.5),(134,14.5),(137,11),
                  (143,11),(143,32.5),(159.5,64.5),(159.5,111.5),
                  (147.5,123),(80,123),(62,133),(48,133),(31,124),
-                 (31,89.8),(26,89.8),(-5,74),(-5,55),(19,31)]
+                 (31,89.8),(26,89.8),(-5,74),(-4.5,55),(19,31)]
     profile=[[x,-y] for x,y in profile]
     part.add("sketch.create", plane="XY", name="Plate perimeter")
     part.add("sketch.line", points=profile, closed=True, infer=False)

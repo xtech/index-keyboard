@@ -32,7 +32,7 @@ You can also run each check separately.
 | --- | --- | --- |
 | `python3 keyboard/tools/check.py` | KiCad 10 | Exports temporary BOMs, compares them with the committed CSVs and runs ERC, DRC and schematic parity checks. Reports go to `build/checks/`. |
 | `python3 case/verify_fit.py` | NumPy | Compares PCB placements, key travel and hardware clearances against the STL surfaces. |
-| `python3 case/mockup/check.py` | NumPy and Shapely | Checks all four 3MF files for closed meshes, color groups, layer support and insert clearance. |
+| `python3 case/mockup/check.py` | NumPy and Shapely | Checks all six 3MF files for closed meshes, color groups, layer support, insert clearance and the deck between the key and Space pockets. |
 
 The board checker expects **unrouted** boards. It counts open connections separately from DRC violations. All three projects should report zero ERC findings, DRC violations and parity differences. [Power, thermal and mechanical measurements](docs/hardware.md) still require physical prototypes.
 
