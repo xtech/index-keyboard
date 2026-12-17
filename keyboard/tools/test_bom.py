@@ -329,6 +329,14 @@ class EconomicTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'reflow'):
             jlc.factory_parts('left', pcb)
 
+    def test_all_capacitors_are_basic(self):
+        prices = cost.read_prices(cost.PRICES)
+        for name in cost.BOARDS.values():
+            board = load(cost.ROOT/name/(name+'.kicad_pcb'))
+            for ref, (_, code) in jlc.factory_parts(name, board).items():
+                if ref.startswith('C') and ref[1:].isdigit():
+                    self.assertEqual(prices[code]['Library'], 'Basic', f'{name} {ref} {code}')
+
     def test_separate_and_joined_costs(self):
         prices = cost.read_prices(cost.PRICES)
         orders, joints = cost.demand(prices)
@@ -336,8 +344,8 @@ class EconomicTests(unittest.TestCase):
         self.assertEqual(joints, 723)
         separate = cost.estimate(['L','R','T'], orders, joints, prices)
         merged = cost.estimate(['LRT'], orders, joints, prices)
-        self.assertEqual(str(separate['feeders']), '82.89')
-        self.assertEqual(str(merged['feeders']), '64.47')
+        self.assertEqual(str(separate['feeders']), '76.75')
+        self.assertEqual(str(merged['feeders']), '61.40')
         self.assertLess(merged['parts'], separate['parts'])
         self.assertEqual(separate['smt'], merged['smt'])
         loose, substitutes = cost.loose_parts()

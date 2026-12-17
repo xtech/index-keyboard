@@ -1,17 +1,17 @@
 # INDEX parts and sourcing
 
-[One-keyboard cost and panel comparison](cost.md) · [Hand assembly](hand.csv) · [Loose shopping list](loose-2026-12-17.csv) · [Combined BOM](combined.csv) · [Left](left.csv) · [Right](right.csv) · [Trackpad](touchpad.csv) · [Part selections](../../keyboard/parts.csv)
+[One-keyboard cost and panel comparison](cost.md) · [Extended parts review](extended.md) · [Hand assembly](hand.csv) · [Loose shopping list](loose-2026-12-17.csv) · [Combined BOM](combined.csv) · [Left](left.csv) · [Right](right.csv) · [Trackpad](touchpad.csv) · [Part selections](../../keyboard/parts.csv)
 
-**Review only.** All three boards are unrouted. The [joined PCB](../../keyboard/joined/README.md) combines both halves and the flipped trackpad on four layers. The [cost estimate](cost.md) is about $228 if JLCPCB accepts the outline as one Economic job, or $321 for three separate jobs. Both include five bare copies per job, two assembled copies and one hand kit. Shipping, tax and other hardware are extra.
+**Review only.** All three boards are unrouted. The [joined PCB](../../keyboard/joined/README.md) combines both halves and the flipped trackpad on four layers. The [cost estimate](cost.md) is about $224 if JLCPCB accepts the outline as one Economic job, or $314 for three separate jobs. Both include five bare copies per job, two assembled copies and one hand kit. Shipping, tax and other hardware are extra.
 
 | Board | Standalone reflow side | Basic placements | Extended placements | Hand-fitted | Installed |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Left | Top | 63 | 13 | 39 | 115 |
-| Right | Top | 99 | 25 | 42 | 166 |
+| Left | Top | 67 | 9 | 39 | 115 |
+| Right | Top | 103 | 21 | 42 | 166 |
 | Trackpad | Bottom | 6 | 1 | 0 | 7 |
-| **One keyboard** | | **168** | **39** | **81** | **288** |
+| **One keyboard** | | **176** | **31** | **81** | **288** |
 
-The 60 distinct part numbers include 49 factory codes and 11 hand codes. The purchasing lists include both groups. Each board CSV gives the references, values and footprints. `JLC` identifies the assembly listing and `MPN` identifies the manufacturer part number.
+The 60 distinct part numbers include 49 factory codes and 11 hand codes. All 73 capacitors use Basic parts. The [Extended parts review](extended.md) explains the 20 factory codes and 11 hand codes. Each board CSV gives the references, values and footprints. `JLC` identifies the assembly listing and `MPN` identifies the manufacturer part number.
 
 ## Factory assembly
 

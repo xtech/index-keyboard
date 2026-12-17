@@ -4705,8 +4705,8 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "JLC" "C82453" (at 254 248.92 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "MPN" "GRM155R60J475ME47D" (at 254 248.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "JLC" "C23733" (at 254 248.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL05A475MP5NRNC" (at 254 248.92 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "c5362f26-8426-5c0b-868e-9a8639862af2"))
 		(pin "2" (uuid "9c951fd8-1233-55ff-882e-6c8ddb220389"))
 		(instances
@@ -5069,8 +5069,8 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "JLC" "C82453" (at 233.68 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "MPN" "GRM155R60J475ME47D" (at 233.68 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "JLC" "C23733" (at 233.68 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL05A475MP5NRNC" (at 233.68 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "b839fa40-d553-57e3-a1c1-c70f224d8a0f"))
 		(pin "2" (uuid "000c5b0f-c38a-53df-a424-7d326e5d1e42"))
 		(instances
@@ -5130,8 +5130,8 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "JLC" "C82453" (at 248.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "MPN" "GRM155R60J475ME47D" (at 248.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "JLC" "C23733" (at 248.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL05A475MP5NRNC" (at 248.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "dc86b43a-b5fc-5e4b-b969-02da092e5ff0"))
 		(pin "2" (uuid "8ce33b9a-dc38-52e4-b5d0-9a7e154881cb"))
 		(instances
@@ -5240,8 +5240,8 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "JLC" "C82453" (at 280.67 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "MPN" "GRM155R60J475ME47D" (at 280.67 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "JLC" "C23733" (at 280.67 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CL05A475MP5NRNC" (at 280.67 38.1 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "bc7d4859-0a34-56b0-89dc-7f4f3ad2f19b"))
 		(pin "2" (uuid "ad1e3fa8-00dd-5c0f-8eb8-96deb29dbb43"))
 		(instances

@@ -65,6 +65,8 @@ Both halves use FT pads on GP0 and GP1. The [RP2350 data sheet](https://datashee
 
 Both halves use the 1.1 V buck converter in U1. See [RP2350 §6.3.8, Figures 25–27](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=411) and the [RP2350B Minimal KiCad design](https://pip.raspberrypi.com/categories/1214-rp2350). U3 feeds VIN (pin 64) directly and VREG_AVDD (pin 61) through the 33 Ω R35 and 4.7 µF C40 filter. L3 connects LX (pin 63) to +1V1, which supplies DVDD pins 10, 32 and 51. The marked end of [Abracon AOTA-B201610S3R3-101-T](https://abracon.com/datasheets/AOTA-B201610S3R3-101-T.pdf#page=4) goes to **+1V1**. Match the white dot to the silkscreen. Reversing L3 can affect regulation under load.
 
+C10, C28, C29 and C40 use [Samsung CL05A475MP5NRNC](https://jlcpcb.com/partdetail/24469-CL05A475MP5NRNC/C23733) on both halves (0402, 4.7 µF ±20%, 10 V, X5R). [Samsung’s typical curves](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL05A475MP5NRNC_Char.pdf) suggest roughly 4 µF at 1.1 V and 2 µF at 3.3 V. Typical ESR is a few milliohms around 1 MHz. These curves give no worst-case guarantee. In particular, C28 alone cannot guarantee 4.7 µF under bias. [Raspberry Pi’s guide leaves derating open](https://github.com/raspberrypi/pico-feedback/issues/492). Before release, check input ripple and DVDD during startup and load steps on both supplies. Allow for more local input capacitance if needed.
+
 The boards are still unrouted. Preserve these features when routing the buck.
 
 - Keep LX short on the top layer. The 0.62 mm gaps in C28 (input) and C29 (output) leave room for a 0.20 mm trace with at least 0.20 mm clearance on each side. Keep extra top copper away from LX and preserve the In1.Cu keepout below LX and L3.
